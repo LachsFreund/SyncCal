@@ -31,6 +31,10 @@ async function init() {
     id SERIAL PRIMARY KEY, title TEXT NOT NULL, notes TEXT DEFAULT '',
     event_date DATE NOT NULL, deadline TIMESTAMPTZ,
     created_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE)`);
+  await q(`ALTER TABLE events ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'normal'`);
+  await q(`CREATE TABLE IF NOT EXISTS event_done(
+    event_id INT REFERENCES events(id) ON DELETE CASCADE,
+    user_id INT REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY(event_id,user_id))`);
   await q(`CREATE TABLE IF NOT EXISTS event_users(
     event_id INT REFERENCES events(id) ON DELETE CASCADE,
     user_id INT REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY(event_id,user_id))`);
@@ -94,9 +98,10 @@ app.get('/api/users', auth, wrap(async (req, res) => {
   res.json((await q('SELECT id,username FROM users ORDER BY username')).rows);
 }));
 
-const eventSelect = `SELECT e.id,e.title,e.notes,to_char(e.event_date,'YYYY-MM-DD') AS event_date,e.deadline,e.created_by,
+const eventSelect = `SELECT e.id,e.title,e.notes,to_char(e.event_date,'YYYY-MM-DD') AS event_date,e.deadline,e.priority,e.created_by,
   (SELECT username FROM users WHERE id=e.created_by) AS creator,
-  COALESCE((SELECT json_agg(user_id) FROM event_users WHERE event_id=e.id),'[]') AS users FROM events e`;
+  COALESCE((SELECT json_agg(user_id) FROM event_users WHERE event_id=e.id),'[]') AS users,
+  COALESCE((SELECT json_agg(user_id) FROM event_done WHERE event_id=e.id),'[]') AS done FROM events e`;
 
 app.get('/api/events', auth, wrap(async (req, res) => {
   const r = await q(`${eventSelect} WHERE e.created_by=$1 OR EXISTS(SELECT 1 FROM event_users x WHERE x.event_id=e.id AND x.user_id=$1) ORDER BY e.event_date, e.deadline`, [req.user.id]);
@@ -104,21 +109,30 @@ app.get('/api/events', auth, wrap(async (req, res) => {
 }));
 
 async function save(req, res, id) {
-  const { title, notes = '', event_date, deadline = null, users = [] } = req.body;
+  const { title, notes = '', event_date, deadline = null, users = [], priority = 'normal' } = req.body;
+  const pr = ['normal', 'important', 'urgent'].includes(priority) ? priority : 'normal';
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(event_date || '')) return res.status(400).json({ error: 'invalid' });
   const ids = [...new Set((users || []).map(Number).filter(Number.isInteger))];
   if (id) {
-    const r = await q('UPDATE events SET title=$1,notes=$2,event_date=$3,deadline=$4 WHERE id=$5 AND created_by=$6 RETURNING id', [title, notes, event_date, deadline, id, req.user.id]);
+    const r = await q('UPDATE events SET title=$1,notes=$2,event_date=$3,deadline=$4,priority=$7 WHERE id=$5 AND created_by=$6 RETURNING id', [title, notes, event_date, deadline, id, req.user.id, pr]);
     if (!r.rows[0]) return res.status(404).json({ error: 'notfound' });
     await q('DELETE FROM event_users WHERE event_id=$1', [id]);
   } else {
-    id = (await q('INSERT INTO events(title,notes,event_date,deadline,created_by) VALUES($1,$2,$3,$4,$5) RETURNING id', [title, notes, event_date, deadline, req.user.id])).rows[0].id;
+    id = (await q('INSERT INTO events(title,notes,event_date,deadline,created_by,priority) VALUES($1,$2,$3,$4,$5,$6) RETURNING id', [title, notes, event_date, deadline, req.user.id, pr])).rows[0].id;
   }
   if (ids.length) await q('INSERT INTO event_users SELECT $1,id FROM users WHERE id=ANY($2) ON CONFLICT DO NOTHING', [id, ids]);
   res.json((await q(`${eventSelect} WHERE e.id=$1`, [id])).rows[0]);
 }
 app.post('/api/events', auth, wrap((req, res) => save(req, res)));
 app.put('/api/events/:id', auth, wrap((req, res) => save(req, res, +req.params.id)));
+app.put('/api/events/:id/done', auth, wrap(async (req, res) => {
+  const id = +req.params.id;
+  const vis = await q('SELECT 1 FROM events e WHERE e.id=$1 AND (e.created_by=$2 OR EXISTS(SELECT 1 FROM event_users x WHERE x.event_id=e.id AND x.user_id=$2))', [id, req.user.id]);
+  if (!vis.rows[0]) return res.status(404).json({ error: 'notfound' });
+  if (req.body.done) await q('INSERT INTO event_done(event_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [id, req.user.id]);
+  else await q('DELETE FROM event_done WHERE event_id=$1 AND user_id=$2', [id, req.user.id]);
+  res.json((await q(`${eventSelect} WHERE e.id=$1`, [id])).rows[0]);
+}));
 app.delete('/api/events/:id', auth, wrap(async (req, res) => {
   await q('DELETE FROM events WHERE id=$1 AND created_by=$2', [req.params.id, req.user.id]);
   res.json({ ok: true });

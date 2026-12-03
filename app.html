@@ -570,6 +570,35 @@ dialog h3 {
 .hidden {
   display: none !important;
 }
+
+/* ---- Erledigt / Priorität / Filter / Suche ---- */
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.seg { display: flex; }
+#app .seg button { flex: 1; border-radius: 0; padding: 5px 8px; }
+#app .seg button:first-child { border-radius: 5px 0 0 5px; }
+#app .seg button:last-child { border-radius: 0 5px 5px 0; }
+#app .seg button + button { border-left-width: 0; }
+#app .seg button.on { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
+#qSearch { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; background: #1c1e22; color: var(--text); font: inherit; }
+.item.p-important { border-left: 4px solid #f5a524; }
+.item.p-urgent { border-left: 4px solid #ff3b6b; }
+.item.is-done { opacity: 0.6; }
+.item.is-done .item-title b { text-decoration: line-through; }
+.item-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.item-title b { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-tags { display: flex; align-items: center; gap: 5px; flex: none; }
+.done-cb { width: 16px; height: 16px; margin: 0; flex: none; cursor: pointer; accent-color: var(--accent); }
+.badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.badge.open { color: #ffcf7a; background: rgba(245, 165, 36, 0.16); }
+.badge.done { color: #7fe3a2; background: rgba(61, 200, 120, 0.18); }
+.badge.p-important { color: #f5a524; background: rgba(245, 165, 36, 0.16); }
+.badge.p-urgent { color: #ff6b8f; background: rgba(255, 59, 107, 0.2); }
+#app button.pin-mini { padding: 1px 6px; font-size: 12px; background: transparent; border-color: transparent; opacity: 0.55; }
+#app button.pin-mini:hover { opacity: 1; background: var(--surface-2); }
+#app button.pin-mini.active { opacity: 1; background: rgba(255, 77, 58, 0.2); border-color: var(--hot); }
+.chip.p-important { border-left-color: #f5a524; }
+.chip.p-urgent { border-left-color: #ff3b6b; }
+.chip.is-done { opacity: 0.5; text-decoration: line-through; }
 </style>
 
 <div id="app">
@@ -599,7 +628,12 @@ dialog h3 {
       <div class="grid" id="grid"></div>
     </div>
     <div class="side-col">
-      <aside class="panel"><h3 data-i="deadlines"></h3><div id="dl"></div></aside>
+      <aside class="panel"><h3 data-i="deadlines"></h3>
+        <div class="filters">
+          <div class="seg" id="fSeg" role="group"><button type="button" data-f="me" data-i="fMe"></button><button type="button" data-f="all" data-i="fAll"></button><button type="button" data-f="open" data-i="open"></button></div>
+          <input id="qSearch" type="search" autocomplete="off" maxlength="80">
+        </div>
+        <div id="dl"></div></aside>
       <aside id="endedNotice" class="panel ended-box hidden" aria-live="polite">
         <h3 id="endedHeading"></h3>
         <div id="endedList" class="ended-list"></div>
@@ -624,11 +658,20 @@ dialog h3 {
       <span id="vUsersVal"></span>
     </div>
     <div class="detail-row">
+      <span class="detail-lbl" data-i="priority"></span>
+      <span id="vPrio"></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-lbl" data-i="done"></span>
+      <span id="vStatus"></span>
+    </div>
+    <div class="detail-row">
       <span class="detail-lbl" data-i="evNotes"></span>
       <p class="detail-pre" id="vNotesVal"></p>
     </div>
   </div>
   <div class="row">
+    <button type="button" class="primary" id="vDone"></button>
     <button type="button" class="pin-btn" id="vPin"></button>
     <button type="button" id="vEdit" class="hidden"></button>
     <span class="sp"></span>
@@ -641,6 +684,7 @@ dialog h3 {
   <label class="f" data-i="evTitle"></label><input id="eTitle" maxlength="120">
   <label class="f" data-i="evDate"></label><input id="eDate" type="date">
   <label class="f"><span data-i="evDeadline"></span> <small id="eTz" style="font-weight:400;color:var(--muted)"></small></label><input id="eDl" type="datetime-local">
+  <label class="f" data-i="priority"></label><select id="ePrio"><option value="normal"></option><option value="important"></option><option value="urgent"></option></select>
   <label class="f" data-i="evNotes"></label><textarea id="eNotes" rows="3"></textarea>
   <label class="f" data-i="evUsers"></label><div class="users" id="eUsers"></div>
   <p class="err" id="eErr"></p>

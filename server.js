@@ -25,7 +25,7 @@ const keyOk = (k) => {
 async function init() {
   await q(`CREATE TABLE IF NOT EXISTS users(
     id SERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
-    language TEXT NOT NULL DEFAULT 'de', timezone TEXT NOT NULL DEFAULT 'Europe/Berlin',
+    language TEXT NOT NULL DEFAULT 'en', timezone TEXT NOT NULL DEFAULT 'Europe/London',
     time_format TEXT NOT NULL DEFAULT '24')`);
   await q(`CREATE TABLE IF NOT EXISTS events(
     id SERIAL PRIMARY KEY, title TEXT NOT NULL, notes TEXT DEFAULT '',

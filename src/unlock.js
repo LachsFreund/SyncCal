@@ -11,7 +11,7 @@ const U = {
   ru: 'Войти|Регистрация|Имя пользователя|Пароль|Ключ доступа|Не удалось. Проверьте имя, пароль и ключ доступа.',
 };
 const $ = (id) => document.getElementById(id);
-let mode = 'login', authed = false, lg = localStorage.getItem('sc_lang') || (navigator.language || 'en').slice(0, 2);
+let mode = 'login', authed = false, lg = localStorage.getItem('sc_lang') || 'en';
 if (!U[lg]) lg = 'en';
 
 const api = async (m, u, b) => {

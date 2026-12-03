@@ -5,22 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SyncCal</title>
 <style>
-:root{--bg:#E8ECF1;--surface:#fff;--ink:#14202E;--line:#CBD3DD;--accent:#1F4FD8;--hot:#D9411E}
-@media(prefers-color-scheme:dark){:root{--bg:#10161E;--surface:#19212C;--ink:#E7ECF2;--line:#2B3644;--accent:#6E93FF;--hot:#FF7A57}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
-input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
-label{display:block;margin:12px 0 4px;font-weight:600}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:6px}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:6px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hidden{display:none!important}
-#login{max-width:380px;margin:10vh auto;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-#login h1{margin:0;font-size:28px;letter-spacing:-.03em;flex:1}
-.top{display:flex;align-items:center;gap:10px}.top select{width:auto}
-.tabs{display:flex;gap:8px;margin:16px 0 4px}.tabs button{flex:1}.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.err{color:var(--hot);min-height:20px;margin:10px 0 0}
+:root {
+  --bg: #1f2125;
+  --panel: rgba(36, 38, 43, 0.92);
+  --surface: #24262b;
+  --surface-2: #2e3138;
+  --border: #3a3d44;
+  --text: #d7d9de;
+  --muted: #8d919a;
+  --accent: #4aa3ff;
+  --danger: #d9534f;
+  --danger-text: #ffb4b0;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13.5px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+input, select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #1c1e22;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 7px 13px;
+  border-radius: 5px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+  background: #393d46;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06121f;
+  font-weight: 600;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 14px;
+}
+
+button.primary:hover {
+  filter: brightness(1.08);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#login {
+  width: min(380px, calc(100% - 24px));
+  margin: clamp(32px, 10vh, 96px) auto;
+  padding: 24px 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+}
+
+#login h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top select {
+  width: auto;
+  padding: 5px 8px;
+  background: var(--surface-2);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 6px;
+  padding: 4px;
+  background: #1c1e22;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.tabs button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.tabs .on {
+  background: var(--accent);
+  color: #06121f;
+  font-weight: 600;
+}
+
+.tabs .on:hover {
+  background: var(--accent);
+  color: #06121f;
+}
+
+.err {
+  color: var(--danger-text);
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+}
 </style>
 </head>
 <body>

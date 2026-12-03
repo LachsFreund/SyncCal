@@ -1,0 +1,59 @@
+<style>
+:root{--bg:#E8ECF1;--surface:#fff;--ink:#14202E;--mute:#5E6B7B;--line:#CBD3DD;--accent:#1F4FD8;--hot:#D9411E;--r:6px}
+@media(prefers-color-scheme:dark){:root{--bg:#10161E;--surface:#19212C;--ink:#E7ECF2;--mute:#93A0B0;--line:#2B3644;--accent:#6E93FF;--hot:#FF7A57}}
+label.f{display:block;margin:12px 0 4px;font-weight:600}
+textarea,dialog input:not([type=checkbox]),dialog select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font:inherit;color:inherit}
+button.danger{color:var(--hot);border-color:var(--hot)}
+header{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px;letter-spacing:-.03em;flex:1}
+main{display:grid;grid-template-columns:1fr 320px;gap:20px;padding:20px;max-width:1200px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:12px}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.nav h2{flex:1;margin:0;font-size:20px;text-transform:capitalize;min-width:140px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dow{background:var(--bg);padding:6px;font-size:13px;color:var(--mute);text-align:center}
+.day{background:var(--surface);min-height:92px;padding:4px;cursor:pointer;overflow:hidden}
+.day.off{background:var(--bg);color:var(--mute)}
+.day .n{font-size:13px;display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:12px}
+.day.today .n{background:var(--accent);color:#fff;font-weight:700}
+.chip{display:block;width:100%;text-align:left;margin-top:2px;padding:2px 6px;font-size:12px;border:0;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.dl{border-left-color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+@media(max-width:600px){.day{min-height:64px}.chip{font-size:0;height:8px;padding:0}}
+.item{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.item:last-child{border:0}
+.item b{display:block}.item small{color:var(--mute)}.item .late{color:var(--hot);font-weight:600}
+h3{margin:0 0 6px;font-size:16px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:min(460px,94vw);padding:22px}
+dialog::backdrop{background:rgba(10,15,22,.55)}
+.users{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
+.users label{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400}.users input{width:auto}
+.row{display:flex;gap:8px;margin-top:18px}.row .sp{flex:1}
+.err{color:var(--hot);min-height:20px;margin:10px 0 0}
+.hidden{display:none!important}
+</style>
+<div id="app">
+  <header><h1>SyncCal</h1><span id="who"></span><button id="bSet" data-i="settings"></button><button id="bOut" data-i="logout"></button></header>
+  <main>
+    <div class="panel">
+      <div class="nav"><button id="prev" aria-label="‹">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="›">›</button><button id="bToday" data-i="today"></button><button class="primary" id="bNew" data-i="newEvent"></button></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <aside class="panel"><h3 data-i="deadlines"></h3><div id="dl"></div></aside>
+  </main>
+</div>
+<dialog id="dEv">
+  <h3 id="evH"></h3>
+  <label class="f" data-i="evTitle"></label><input id="eTitle" maxlength="120">
+  <label class="f" data-i="evDate"></label><input id="eDate" type="date">
+  <label class="f"><span data-i="evDeadline"></span> <small id="eTz" style="font-weight:400;color:var(--mute)"></small></label><input id="eDl" type="datetime-local">
+  <label class="f" data-i="evNotes"></label><textarea id="eNotes" rows="3"></textarea>
+  <label class="f" data-i="evUsers"></label><div class="users" id="eUsers"></div>
+  <p class="err" id="eErr"></p>
+  <div class="row"><button class="danger hidden" id="eDel" data-i="delete"></button><span class="sp"></span><button id="eCancel" data-i="cancel"></button><button class="primary" id="eSave" data-i="save"></button></div>
+</dialog>
+<dialog id="dSet">
+  <h3 data-i="settings"></h3>
+  <label class="f" data-i="language"></label><select id="sLang"></select>
+  <label class="f" data-i="timezone"></label><select id="sTz"></select>
+  <label class="f" data-i="timeFormat"></label><select id="sFmt"><option value="24">24 h</option><option value="12">12 h (AM/PM)</option></select>
+  <div class="row"><span class="sp"></span><button id="sCancel" data-i="cancel"></button><button class="primary" id="sSave" data-i="save"></button></div>
+</dialog>

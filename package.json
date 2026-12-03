@@ -1,0 +1,24 @@
+{
+  "name": "synccal",
+  "version": "2.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "bundle": "node scripts/bundle.js",
+    "encrypt": "node scripts/encrypt.js",
+    "build": "npm run bundle && npm run encrypt",
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^4.1.0",
+    "terser": "^5.31.0"
+  }
+}

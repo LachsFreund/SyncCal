@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: synccal
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: ACCESS_KEY
+        sync: false          # im Render-Dashboard eintragen (wird auch beim Build zum Verschlüsseln genutzt)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: synccal-db
+          property: connectionString
+databases:
+  - name: synccal-db
+    plan: free

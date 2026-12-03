@@ -1,0 +1,128 @@
+const K='today newEvent deadlines evTitle evDate evDeadline evNotes evUsers delete cancel save settings logout language timezone timeFormat editEv empty by late due me eGen eEv'.split(' ');
+const L={
+  de:'Heute|Neuer Termin|Anstehende Deadlines|Titel|Datum|Deadline (optional)|Notizen|Gilt für Accounts|Löschen|Abbrechen|Speichern|Profil|Abmelden|Sprache|Zeitzone|Zeitformat|Termin bearbeiten|Keine Deadlines in Sicht.|von|überfällig|fällig|ich|Etwas ist schiefgelaufen.|Titel und Datum angeben.',
+  en:'Today|New event|Upcoming deadlines|Title|Date|Deadline (optional)|Notes|Applies to accounts|Delete|Cancel|Save|Profile|Sign out|Language|Time zone|Time format|Edit event|No deadlines ahead.|by|overdue|due|me|Something went wrong.|Enter a title and a date.',
+  fr:'Aujourd’hui|Nouvel événement|Prochaines échéances|Titre|Date|Échéance (facultatif)|Notes|Concerne les comptes|Supprimer|Annuler|Enregistrer|Profil|Se déconnecter|Langue|Fuseau horaire|Format de l’heure|Modifier l’événement|Aucune échéance à venir.|par|en retard|échéance|moi|Une erreur s’est produite.|Saisissez un titre et une date.',
+  es:'Hoy|Nuevo evento|Próximos plazos|Título|Fecha|Plazo (opcional)|Notas|Aplica a las cuentas|Eliminar|Cancelar|Guardar|Perfil|Cerrar sesión|Idioma|Zona horaria|Formato de hora|Editar evento|No hay plazos próximos.|de|vencido|vence|yo|Algo salió mal.|Introduce un título y una fecha.',
+  it:'Oggi|Nuovo evento|Scadenze in arrivo|Titolo|Data|Scadenza (facoltativa)|Note|Vale per gli account|Elimina|Annulla|Salva|Profilo|Esci|Lingua|Fuso orario|Formato ora|Modifica evento|Nessuna scadenza in vista.|di|scaduto|scade|io|Qualcosa è andato storto.|Inserisci titolo e data.',
+  pt:'Hoje|Novo evento|Próximos prazos|Título|Data|Prazo (opcional)|Notas|Vale para as contas|Excluir|Cancelar|Salvar|Perfil|Sair|Idioma|Fuso horário|Formato de hora|Editar evento|Nenhum prazo à vista.|por|atrasado|vence|eu|Algo deu errado.|Informe título e data.',
+  nl:'Vandaag|Nieuwe afspraak|Aankomende deadlines|Titel|Datum|Deadline (optioneel)|Notities|Geldt voor accounts|Verwijderen|Annuleren|Opslaan|Profiel|Uitloggen|Taal|Tijdzone|Tijdnotatie|Afspraak bewerken|Geen deadlines in zicht.|door|verlopen|deadline|ik|Er ging iets mis.|Voer titel en datum in.',
+  pl:'Dziś|Nowe wydarzenie|Nadchodzące terminy|Tytuł|Data|Termin (opcjonalnie)|Notatki|Dotyczy kont|Usuń|Anuluj|Zapisz|Profil|Wyloguj|Język|Strefa czasowa|Format czasu|Edytuj wydarzenie|Brak nadchodzących terminów.|od|po terminie|termin|ja|Coś poszło nie tak.|Podaj tytuł i datę.',
+  tr:'Bugün|Yeni etkinlik|Yaklaşan son tarihler|Başlık|Tarih|Son tarih (isteğe bağlı)|Notlar|Geçerli hesaplar|Sil|İptal|Kaydet|Profil|Çıkış yap|Dil|Saat dilimi|Saat biçimi|Etkinliği düzenle|Yaklaşan son tarih yok.|ekleyen|gecikmiş|son tarih|ben|Bir şeyler ters gitti.|Başlık ve tarih girin.',
+  ru:'Сегодня|Новое событие|Ближайшие дедлайны|Название|Дата|Дедлайн (необязательно)|Заметки|Для аккаунтов|Удалить|Отмена|Сохранить|Профиль|Выйти|Язык|Часовой пояс|Формат времени|Изменить событие|Дедлайнов нет.|от|просрочено|срок|я|Что-то пошло не так.|Укажите название и дату.'
+};
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let me, events = [], users = [], cur = new Date(), editing = null;
+  const lang = () => (L[me.language] ? me.language : 'en');
+  const t = (k) => L[lang()].split('|')[K.indexOf(k)];
+  const api = async (m, u, b) => {
+    const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'server');
+    return j;
+  };
+  const i18n = () => { document.documentElement.lang = lang(); document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i))); $('eTz').textContent = '(' + me.timezone + ')'; };
+
+  // ---- Zeitzonen
+  const offset = (ts, tz) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(ts).map((x) => [x.type, +x.value]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ts / 1000) * 1000;
+  };
+  function toUtc(s, tz) {
+    const [d, h] = s.split('T'), [y, m, dd] = d.split('-').map(Number), [H, M] = h.split(':').map(Number);
+    const w = Date.UTC(y, m - 1, dd, H, M); let u = w - offset(w, tz); u = w - offset(u, tz);
+    return new Date(u).toISOString();
+  }
+  function toInput(iso, tz) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  }
+  const fmtDl = (iso) => new Intl.DateTimeFormat(lang(), { timeZone: me.timezone, year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short', hour12: me.time_format === '12' }).format(new Date(iso));
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  // ---- Kalender
+  function render() {
+    const y = cur.getFullYear(), m = cur.getMonth(), g = $('grid');
+    $('mTitle').textContent = new Intl.DateTimeFormat(lang(), { month: 'long', year: 'numeric' }).format(cur);
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7; g.innerHTML = '';
+    for (let i = 0; i < 7; i++) { const d = document.createElement('div'); d.className = 'dow'; d.textContent = new Intl.DateTimeFormat(lang(), { weekday: 'short' }).format(new Date(2024, 0, 1 + i)); g.append(d); }
+    const today = ymd(new Date());
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(y, m, 1 - lead + i), k = ymd(d), c = document.createElement('div');
+      c.className = 'day' + (d.getMonth() !== m ? ' off' : '') + (k === today ? ' today' : '');
+      c.innerHTML = `<span class="n">${d.getDate()}</span>`;
+      events.filter((e) => e.event_date === k).forEach((e) => {
+        const b = document.createElement('button'); b.className = 'chip' + (e.deadline ? ' dl' : ''); b.textContent = e.title; b.title = e.title;
+        b.onclick = (ev) => { ev.stopPropagation(); openEv(e); }; c.append(b);
+      });
+      c.onclick = () => openEv(null, k); g.append(c);
+    }
+    const now = Date.now();
+    const list = events.filter((e) => e.deadline).sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).filter((e) => new Date(e.deadline) > now - 7 * 864e5);
+    $('dl').innerHTML = list.length ? '' : `<p style="color:var(--mute)">${t('empty')}</p>`;
+    list.forEach((e) => {
+      const d = document.createElement('div'), late = new Date(e.deadline) < now; d.className = 'item';
+      const names = e.users.map((id) => (users.find((u) => u.id === id) || {}).username).filter(Boolean).join(', ');
+      d.innerHTML = `<b></b><small class="${late ? 'late' : ''}">${late ? t('late') : t('due')}: ${fmtDl(e.deadline)}</small><br><small></small>`;
+      d.querySelector('b').textContent = e.title;
+      d.querySelectorAll('small')[1].textContent = `${t('by')} ${e.creator}${names ? ' → ' + names : ''}`;
+      d.onclick = () => openEv(e); $('dl').append(d);
+    });
+  }
+  $('prev').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); };
+  $('next').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); };
+  $('bToday').onclick = () => { cur = new Date(); render(); };
+  $('bNew').onclick = () => openEv(null, ymd(new Date()));
+
+  // ---- Termin-Dialog
+  function openEv(e, date) {
+    editing = e; const own = !e || e.created_by === me.id;
+    $('evH').textContent = e ? t('editEv') : t('newEvent'); $('eErr').textContent = '';
+    $('eTitle').value = e ? e.title : ''; $('eDate').value = e ? e.event_date : date; $('eNotes').value = e ? e.notes || '' : '';
+    $('eDl').value = e && e.deadline ? toInput(e.deadline, me.timezone) : '';
+    $('eUsers').innerHTML = '';
+    users.forEach((u) => {
+      const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = u.id; c.checked = e ? e.users.includes(u.id) : false;
+      l.append(c, document.createTextNode(u.username + (u.id === me.id ? ' (' + t('me') + ')' : ''))); $('eUsers').append(l);
+    });
+    document.querySelectorAll('#dEv input,#dEv textarea').forEach((i) => (i.disabled = !own));
+    $('eSave').classList.toggle('hidden', !own); $('eDel').classList.toggle('hidden', !(e && own));
+    $('dEv').showModal();
+  }
+  $('eCancel').onclick = () => $('dEv').close();
+  $('eSave').onclick = async () => {
+    const title = $('eTitle').value.trim(), event_date = $('eDate').value;
+    if (!title || !event_date) { $('eErr').textContent = t('eEv'); return; }
+    const body = { title, event_date, notes: $('eNotes').value, deadline: $('eDl').value ? toUtc($('eDl').value, me.timezone) : null, users: [...document.querySelectorAll('#eUsers input:checked')].map((c) => +c.value) };
+    try {
+      const s = editing ? await api('PUT', '/api/events/' + editing.id, body) : await api('POST', '/api/events', body);
+      events = events.filter((x) => x.id !== s.id).concat(s); $('dEv').close(); render();
+    } catch { $('eErr').textContent = t('eGen'); }
+  };
+  $('eDel').onclick = async () => { await api('DELETE', '/api/events/' + editing.id); events = events.filter((x) => x.id !== editing.id); $('dEv').close(); render(); };
+
+  // ---- Profil
+  $('sLang').innerHTML = Object.keys(L).map((c) => `<option value="${c}">${new Intl.DisplayNames([c], { type: 'language' }).of(c)}</option>`).join('');
+  const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC'];
+  $('bSet').onclick = () => {
+    const z = zones.includes(me.timezone) ? zones : [me.timezone, ...zones];
+    $('sTz').innerHTML = z.map((x) => `<option>${x}</option>`).join('');
+    $('sLang').value = lang(); $('sTz').value = me.timezone; $('sFmt').value = me.time_format; $('dSet').showModal();
+  };
+  $('sCancel').onclick = () => $('dSet').close();
+  $('sSave').onclick = async () => {
+    me = await api('PUT', '/api/me', { language: $('sLang').value, timezone: $('sTz').value, time_format: $('sFmt').value });
+    localStorage.setItem('sc_lang', me.language); $('dSet').close(); i18n(); render();
+  };
+  $('bOut').onclick = async () => { await api('POST', '/api/logout'); location.reload(); };
+
+  window.SyncCal = {
+    start: async (u) => {
+      me = u; i18n(); $('who').textContent = me.username;
+      [users, events] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/events')]);
+      render();
+    },
+  };
+})();

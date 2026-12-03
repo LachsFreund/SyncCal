@@ -16,6 +16,7 @@ const L={
   const $ = (id) => document.getElementById(id);
   let me, events = [], users = [], cur = new Date(), editing = null, viewing = null;
   let pinnedId = localStorage.getItem('sc_pinned_item') || null;
+  let lastEndedSig = '';
 
   const lang = () => (me && L[me.language] ? me.language : 'en');
   const t = (k) => L[lang()].split('|')[K.indexOf(k)];
@@ -30,6 +31,7 @@ const L={
     document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i)));
     $('vDateLbl').textContent = t('evDate');
     $('vClose').textContent = t('cancel');
+    $('endedHeading').textContent = lang() === 'de' ? 'Abgelaufen / Geendet' : 'Ended';
     if (me) $('eTz').textContent = '(' + me.timezone + ')';
   };
 
@@ -50,7 +52,7 @@ const L={
   const fmtDl = (iso) => new Intl.DateTimeFormat(lang(), { timeZone: me.timezone, year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short', hour12: me.time_format === '12' }).format(new Date(iso));
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  // ---- Gepinnter roter Timer rechts oben
+  // ---- Gepinnter roter Timer rechts oben (bleibt bei 0 stehen)
   function setPinned(id) {
     pinnedId = id ? String(id) : null;
     if (pinnedId) localStorage.setItem('sc_pinned_item', pinnedId);
@@ -62,22 +64,72 @@ const L={
 
   function getTargetMs(ev) {
     if (ev.deadline) return new Date(ev.deadline).getTime();
-    return new Date(`${ev.event_date}T23:59:59`).getTime();
+    const [y, m, d] = ev.event_date.split('-').map(Number);
+    return new Date(y, m - 1, d, 23, 59, 59).getTime();
+  }
+
+  function formatEndedAt(ev) {
+    if (!me) return ev.event_date;
+    if (ev.deadline) return fmtDl(ev.deadline);
+    const [y, m, d] = ev.event_date.split('-').map(Number);
+    return new Intl.DateTimeFormat(lang(), { timeZone: me.timezone, year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(y, m - 1, d));
   }
 
   function formatCountdown(ms) {
-    const neg = ms < 0;
-    const totalSec = Math.floor(Math.abs(ms) / 1000);
+    if (ms <= 0) return '00:00:00';
+    const totalSec = Math.floor(ms / 1000);
     const days = Math.floor(totalSec / 86400);
     const hrs = Math.floor((totalSec % 86400) / 3600);
     const mins = Math.floor((totalSec % 3600) / 60);
     const secs = totalSec % 60;
     const hms = [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
-    const core = days > 0 ? `${days}d ${hms}` : hms;
-    return neg ? `-${core}` : core;
+    return days > 0 ? `${days}d ${hms}` : hms;
+  }
+
+  function isAssignedToMe(ev) {
+    if (!ev.users || !ev.users.length) return true;
+    return ev.created_by === me.id || ev.users.includes(me.id);
+  }
+
+  function renderEndedNotice(now) {
+    const box = $('endedNotice');
+    const listEl = $('endedList');
+    if (!box || !listEl || !me) return;
+
+    const ended = events
+      .filter((e) => isAssignedToMe(e) && getTargetMs(e) <= now)
+      .sort((a, b) => getTargetMs(b) - getTargetMs(a))
+      .slice(0, 8);
+
+    const sig = ended.map((e) => `${e.id}:${getTargetMs(e)}`).join('|');
+    if (sig === lastEndedSig) return;
+    lastEndedSig = sig;
+
+    if (!ended.length) {
+      box.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    box.classList.remove('hidden');
+    listEl.innerHTML = '';
+    const prefix = lang() === 'de' ? 'Geendet am' : 'Ended at';
+
+    ended.forEach((e) => {
+      const row = document.createElement('div');
+      row.className = 'ended-row';
+      row.innerHTML = `<b></b><small></small>`;
+      row.querySelector('b').textContent = e.title;
+      row.querySelector('small').textContent = `${prefix}: ${formatEndedAt(e)}`;
+      row.onclick = () => openView(e);
+      listEl.append(row);
+    });
   }
 
   function updatePinnedTimer() {
+    const now = Date.now();
+    renderEndedNotice(now);
+
     const box = $('pinnedTimer');
     if (!box) return;
     const ev = pinnedId ? events.find((x) => String(x.id) === pinnedId) : null;
@@ -87,7 +139,7 @@ const L={
     }
     box.classList.remove('hidden');
     $('pinnedTitle').textContent = ev.title;
-    $('pinnedClock').textContent = formatCountdown(getTargetMs(ev) - Date.now());
+    $('pinnedClock').textContent = formatCountdown(getTargetMs(ev) - now);
   }
 
   $('unpinDl').onclick = (ev) => {
@@ -143,14 +195,9 @@ const L={
   };
   $('vClose').onclick = () => $('dView').close();
 
-  // ---- Sichtbarkeit im rechten Aufgaben-/Sheet-Bereich
-  function isAssignedToMe(ev) {
-    if (!ev.users || !ev.users.length) return true;
-    return ev.created_by === me.id || ev.users.includes(me.id);
-  }
-
   // ---- Kalender & Sheet rechts
   function render() {
+    lastEndedSig = '';
     const y = cur.getFullYear(), m = cur.getMonth(), g = $('grid');
     $('mTitle').textContent = new Intl.DateTimeFormat(lang(), { month: 'long', year: 'numeric' }).format(cur);
     const lead = (new Date(y, m, 1).getDay() + 6) % 7; g.innerHTML = '';

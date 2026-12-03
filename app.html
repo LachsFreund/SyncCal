@@ -196,6 +196,12 @@ main {
   align-items: start;
 }
 
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 @media (max-width: 860px) {
   main {
     grid-template-columns: 1fr;
@@ -213,6 +219,41 @@ main {
   border-radius: 8px;
   padding: 12px 14px;
   backdrop-filter: blur(6px);
+}
+
+/* Meldung rechts neben/unter dem Deadline-Fenster, was wann geendet hat */
+.ended-box {
+  border-color: rgba(255, 77, 58, 0.45);
+  background: linear-gradient(180deg, rgba(255, 77, 58, 0.08), var(--panel));
+}
+
+.ended-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ended-row {
+  padding: 7px 9px;
+  border-radius: 5px;
+  background: #1c1e22;
+  border-left: 3px solid var(--hot);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ended-row:hover {
+  background: #282b31;
+}
+
+.ended-row b {
+  display: block;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.ended-row small {
+  color: #ff9488;
 }
 
 .nav {
@@ -338,7 +379,6 @@ main {
   }
 }
 
-/* Sheet-Karten rechts */
 .item {
   padding: 9px 10px;
   margin-bottom: 7px;
@@ -544,11 +584,16 @@ dialog h3 {
       </div>
       <div class="grid" id="grid"></div>
     </div>
-    <aside class="panel"><h3 data-i="deadlines"></h3><div id="dl"></div></aside>
+    <div class="side-col">
+      <aside class="panel"><h3 data-i="deadlines"></h3><div id="dl"></div></aside>
+      <aside id="endedNotice" class="panel ended-box hidden" aria-live="polite">
+        <h3 id="endedHeading"></h3>
+        <div id="endedList" class="ended-list"></div>
+      </aside>
+    </div>
   </main>
 </div>
 
-<!-- Detail- / Sheet-Menü beim Klick rechts auf einen Eintrag -->
 <dialog id="dView">
   <h3 id="vTitle"></h3>
   <div class="detail-box">

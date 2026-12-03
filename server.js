@@ -47,14 +47,17 @@ app.use(express.static('dist'));
 
 const validTz = (z) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z; } catch { return false; } };
 const publicUser = (u) => ({ id: u.id, username: u.username, language: u.language, timezone: u.timezone, time_format: u.time_format });
-const setCookie = (res, u) =>
-  res.cookie('t', jwt.sign({ id: u.id }, JWT_SECRET, { expiresIn: '14d' }), {
-    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' || !!process.env.RENDER, maxAge: 14 * 864e5,
-  });
+const BOOT = crypto.randomBytes(8).toString('hex'); // neu bei jedem Serverstart -> alte Sessions werden ungültig
+const setCookie = (res, u, remember) => {
+  const opt = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' || !!process.env.RENDER };
+  if (remember) opt.maxAge = 14 * 864e5; // ohne "angemeldet bleiben": Session-Cookie
+  res.cookie('t', jwt.sign({ id: u.id, b: BOOT }, JWT_SECRET, { expiresIn: '14d' }), opt);
+};
 
 async function auth(req, res, next) {
   try {
-    const { id } = jwt.verify(req.cookies.t, JWT_SECRET);
+    const { id, b } = jwt.verify(req.cookies.t, JWT_SECRET);
+    if (b !== BOOT) throw 0;
     const r = await q('SELECT * FROM users WHERE id=$1', [id]);
     if (!r.rows[0]) throw 0;
     req.user = r.rows[0];
@@ -69,7 +72,7 @@ app.post('/api/register', wrap(async (req, res) => {
   if (!/^[\w.-]{3,30}$/.test(username || '') || (password || '').length < 6) return res.status(400).json({ error: 'invalid' });
   try {
     const r = await q('INSERT INTO users(username,password_hash,language,timezone) VALUES($1,$2,$3,$4) RETURNING *', [username, await bcrypt.hash(password, 10), /^[a-z]{2,3}$/.test(language || '') ? language : 'en', validTz(timezone) ? timezone : 'Europe/Berlin']);
-    setCookie(res, r.rows[0]);
+    setCookie(res, r.rows[0], !!req.body.remember);
     res.json(publicUser(r.rows[0]));
   } catch (e) { res.status(e.code === '23505' ? 409 : 500).json({ error: e.code === '23505' ? 'taken' : 'server' }); }
 }));
@@ -80,7 +83,7 @@ app.post('/api/login', wrap(async (req, res) => {
   const u = r.rows[0];
   const ok = keyOk(accessKey) & (u ? await bcrypt.compare(password || '', u.password_hash) : false);
   if (!ok) return res.status(401).json({ error: 'login' });
-  setCookie(res, u);
+  setCookie(res, u, !!req.body.remember);
   res.json(publicUser(u));
 }));
 

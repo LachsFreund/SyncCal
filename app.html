@@ -188,24 +188,38 @@ header h1 {
 
 main {
   display: grid;
-  grid-template-columns: 1fr 330px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 14px;
   padding: 14px;
-  max-width: 1240px;
+  max-width: 1480px;
   margin: auto;
   align-items: start;
 }
 
 .side-col {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .side-col {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 860px) {
   main {
     grid-template-columns: 1fr;
     padding: 10px;
+    gap: 10px;
+  }
+  .side-col {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
   .pinned-timer-clock {
@@ -221,7 +235,7 @@ main {
   backdrop-filter: blur(6px);
 }
 
-/* Meldung rechts neben/unter dem Deadline-Fenster, was wann geendet hat */
+/* Meldung rechts neben dem Deadline-Fenster, was wann geendet hat */
 .ended-box {
   border-color: rgba(255, 77, 58, 0.45);
   background: linear-gradient(180deg, rgba(255, 77, 58, 0.08), var(--panel));

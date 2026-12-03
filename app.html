@@ -1,34 +1,42 @@
 <style>
 :root {
-  --bg: #eef2f6;
+  --bg: #f4f6fa;
   --surface: #ffffff;
   --surface-2: #f8fafc;
-  --ink: #0f172a;
-  --mute: #5c6b7e;
-  --line: #d6dde6;
-  --accent: #2563eb;
+  --ink: #0b1324;
+  --mute: #64748b;
+  --line: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, 0.10);
+  --accent-soft-hover: rgba(79, 70, 229, 0.17);
   --accent-ink: #ffffff;
-  --hot: #dc2626;
-  --r: 8px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.22);
+  --hot: #e11d48;
+  --hot-soft: rgba(225, 29, 72, 0.10);
+  --hot-soft-hover: rgba(225, 29, 72, 0.17);
+  --r: 10px;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-modal: 0 28px 70px rgba(15, 23, 42, 0.24);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c1118;
-    --surface: #141c27;
-    --surface-2: #1b2533;
-    --ink: #e6edf5;
-    --mute: #8d9bb0;
-    --line: #273447;
-    --accent: #60a5fa;
-    --accent-ink: #081324;
+    --bg: #090d16;
+    --surface: #111827;
+    --surface-2: #172033;
+    --ink: #f1f5f9;
+    --mute: #94a3b8;
+    --line: #1e293b;
+    --accent: #818cf8;
+    --accent-soft: rgba(129, 140, 248, 0.14);
+    --accent-soft-hover: rgba(129, 140, 248, 0.22);
+    --accent-ink: #090d16;
     --hot: #fb7185;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+    --hot-soft: rgba(251, 113, 133, 0.14);
+    --hot-soft-hover: rgba(251, 113, 133, 0.22);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-modal: 0 28px 80px rgba(0, 0, 0, 0.68);
   }
 }
 
@@ -40,28 +48,31 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
   font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
   color: inherit;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r);
-  padding: 7px 12px;
+  padding: 8px 14px;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
 button:hover {
   background: var(--surface-2);
-  border-color: color-mix(in srgb, var(--ink) 26%, var(--line));
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
 }
 
 button:active {
-  transform: translateY(1px);
+  transform: scale(0.985);
 }
 
 button:focus-visible,
@@ -74,53 +85,54 @@ textarea:focus-visible {
 
 button.primary {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: transparent;
   color: var(--accent-ink);
   font-weight: 600;
+  box-shadow: 0 6px 18px var(--accent-soft-hover);
 }
 
 button.primary:hover {
-  filter: brightness(1.06);
   background: var(--accent);
-  border-color: var(--accent);
+  filter: brightness(1.08);
 }
 
 button.danger {
   color: var(--hot);
-  border-color: color-mix(in srgb, var(--hot) 45%, var(--line));
-  background: color-mix(in srgb, var(--hot) 6%, var(--surface));
+  border-color: transparent;
+  background: var(--hot-soft);
+  box-shadow: none;
 }
 
 button.danger:hover {
-  background: color-mix(in srgb, var(--hot) 14%, var(--surface));
-  border-color: var(--hot);
+  background: var(--hot-soft-hover);
 }
 
 label.f {
   display: block;
-  margin: 13px 0 5px;
-  font-size: 13px;
+  margin: 14px 0 6px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--ink);
+  letter-spacing: 0.01em;
+  color: var(--mute);
 }
 
 textarea,
 dialog input:not([type=checkbox]),
 dialog select {
   width: 100%;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface-2);
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 textarea {
   resize: vertical;
-  min-height: 68px;
+  min-height: 74px;
 }
 
 header {
@@ -130,26 +142,30 @@ header {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 22px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(10px);
+  padding: 13px 24px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
 
 header h1 {
   margin: 0;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   flex: 1;
+  background: linear-gradient(135deg, var(--ink) 40%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 #who {
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--mute);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
 }
 
@@ -159,10 +175,10 @@ header h1 {
 
 main {
   display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 20px;
-  padding: 20px;
-  max-width: 1220px;
+  grid-template-columns: 1fr 336px;
+  gap: 22px;
+  padding: 24px;
+  max-width: 1240px;
   margin: auto;
   align-items: start;
 }
@@ -170,11 +186,11 @@ main {
 @media (max-width: 860px) {
   main {
     grid-template-columns: 1fr;
-    padding: 12px;
-    gap: 14px;
+    padding: 14px;
+    gap: 16px;
   }
   header {
-    padding: 10px 14px;
+    padding: 12px 16px;
     flex-wrap: wrap;
   }
 }
@@ -182,25 +198,25 @@ main {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: var(--shadow-md);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
 }
 
 .nav {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .nav h2 {
   flex: 1;
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-transform: capitalize;
   min-width: 140px;
 }
@@ -211,16 +227,16 @@ main {
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
-  border-radius: var(--r);
+  border-radius: 12px;
   overflow: hidden;
 }
 
 .dow {
   background: var(--surface-2);
-  padding: 8px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  padding: 9px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--mute);
   text-align: center;
@@ -228,11 +244,11 @@ main {
 
 .day {
   background: var(--surface);
-  min-height: 98px;
-  padding: 6px;
+  min-height: 102px;
+  padding: 7px;
   cursor: pointer;
   overflow: hidden;
-  transition: background-color 0.14s ease;
+  transition: background-color 0.15s ease;
 }
 
 .day:hover {
@@ -240,31 +256,31 @@ main {
 }
 
 .day.off {
-  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+  background: color-mix(in srgb, var(--bg) 65%, var(--surface));
   color: var(--mute);
 }
 
 .day .n {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .day.today {
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  background: var(--accent-soft);
 }
 
 .day.today .n {
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 700;
+  box-shadow: 0 3px 10px var(--accent-soft-hover);
 }
 
 .chip {
@@ -272,41 +288,42 @@ main {
   width: 100%;
   text-align: left;
   margin-top: 3px;
-  padding: 3px 7px;
+  padding: 3.5px 8px;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   box-shadow: none;
   border: 0;
   border-left: 3px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .chip:hover {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--accent-soft-hover);
 }
 
 .chip.dl {
   border-left-color: var(--hot);
-  background: color-mix(in srgb, var(--hot) 14%, transparent);
+  background: var(--hot-soft);
 }
 
 .chip.dl:hover {
-  background: color-mix(in srgb, var(--hot) 22%, transparent);
+  background: var(--hot-soft-hover);
 }
 
 @media (max-width: 600px) {
   .day {
-    min-height: 64px;
-    padding: 4px;
+    min-height: 66px;
+    padding: 5px;
   }
   .chip {
     font-size: 0;
-    height: 7px;
+    height: 6px;
     padding: 0;
     border-left-width: 0;
     background: var(--accent);
@@ -318,12 +335,12 @@ main {
 }
 
 .item {
-  padding: 11px 8px;
-  margin: 0 -8px;
+  padding: 12px 10px;
+  margin: 0 -10px;
   border-bottom: 1px solid var(--line);
   border-radius: var(--r);
   cursor: pointer;
-  transition: background-color 0.14s ease;
+  transition: background-color 0.15s ease;
 }
 
 .item:hover {
@@ -337,7 +354,8 @@ main {
 .item b {
   display: block;
   font-size: 14px;
-  margin-bottom: 2px;
+  font-weight: 600;
+  margin-bottom: 3px;
 }
 
 .item small {
@@ -347,29 +365,29 @@ main {
 
 .item .late {
   color: var(--hot);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 h3 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 dialog {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
-  width: min(460px, 94vw);
-  padding: 22px 24px;
-  box-shadow: var(--shadow-lg);
+  width: min(468px, 94vw);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-modal);
 }
 
 dialog::backdrop {
-  background: rgba(8, 12, 20, 0.6);
-  backdrop-filter: blur(3px);
+  background: rgba(6, 10, 18, 0.62);
+  backdrop-filter: blur(4px);
 }
 
 .users {
@@ -385,16 +403,16 @@ dialog::backdrop {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin: 4px 0;
-  padding: 3px 4px;
-  border-radius: 5px;
-  font-weight: 400;
-  font-size: 13.5px;
+  margin: 3px 0;
+  padding: 5px 6px;
+  border-radius: 7px;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .users label:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  background: var(--accent-soft);
 }
 
 .users input {
@@ -405,7 +423,7 @@ dialog::backdrop {
 .row {
   display: flex;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .row .sp {
@@ -414,8 +432,8 @@ dialog::backdrop {
 
 .err {
   color: var(--hot);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 600;
   min-height: 20px;
   margin: 10px 0 0;
 }

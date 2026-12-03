@@ -8,7 +8,7 @@
   --text: #d7d9de;
   --muted: #8d919a;
   --accent: #4aa3ff;
-  --hot: #ff6b4a;
+  --hot: #ff4d3a;
   --r: 6px;
 }
 
@@ -28,7 +28,7 @@
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 5px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   font: inherit;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -92,19 +92,20 @@ header {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 14px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(6px);
+  flex-wrap: wrap;
 }
 
 header h1 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  flex: 1;
+  margin-right: auto;
 }
 
 #who {
@@ -112,12 +113,70 @@ header h1 {
   color: var(--muted);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  padding: 3px 9px;
+  padding: 4px 9px;
   border-radius: 5px;
 }
 
 #who:empty {
   display: none;
+}
+
+/* Großer roter gepinnter Deadline-Timer rechts oben */
+.pinned-timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(153, 27, 27, 0.36));
+  border: 1.5px solid #ff4d3a;
+  box-shadow: 0 0 22px rgba(255, 77, 58, 0.25);
+}
+
+.pinned-timer-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.pinned-timer-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ff9488;
+}
+
+.pinned-timer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinned-timer-clock {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: #ff5c4a;
+  text-shadow: 0 0 14px rgba(255, 77, 58, 0.45);
+}
+
+#unpinDl {
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 148, 136, 0.45);
+  color: #ffd6d1;
+}
+
+#unpinDl:hover {
+  background: rgba(255, 77, 58, 0.28);
 }
 
 main {
@@ -135,6 +194,9 @@ main {
     grid-template-columns: 1fr;
     padding: 10px;
     gap: 10px;
+  }
+  .pinned-timer-clock {
+    font-size: 18px;
   }
 }
 
@@ -245,11 +307,11 @@ main {
 
 .chip.dl {
   border-left-color: var(--hot);
-  background: rgba(255, 107, 74, 0.15);
+  background: rgba(255, 77, 58, 0.15);
 }
 
 .chip.dl:hover {
-  background: rgba(255, 107, 74, 0.25);
+  background: rgba(255, 77, 58, 0.25);
 }
 
 @media (max-width: 600px) {
@@ -270,23 +332,49 @@ main {
 }
 
 .item {
-  padding: 9px 6px;
+  padding: 9px 8px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 5px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .item:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.item.pinned {
+  background: rgba(255, 77, 58, 0.12);
+  border: 1px solid rgba(255, 77, 58, 0.55);
+  margin: 4px 0;
 }
 
 .item:last-child {
   border-bottom: 0;
 }
 
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .item b {
   display: block;
   margin-bottom: 2px;
+}
+
+.pin-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ff6b57;
+  background: rgba(255, 77, 58, 0.18);
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex: none;
 }
 
 .item small {
@@ -375,15 +463,35 @@ dialog h3 {
 </style>
 
 <div id="app">
-  <header><h1>SyncCal</h1><span id="who"></span><button id="bSet" data-i="settings"></button><button id="bOut" data-i="logout"></button></header>
+  <header>
+    <h1>SyncCal</h1>
+    <div id="pinnedTimer" class="pinned-timer hidden" aria-live="polite">
+      <div class="pinned-timer-meta">
+        <span class="pinned-timer-label">PINNED DEADLINE</span>
+        <span id="pinnedTitle" class="pinned-timer-title"></span>
+      </div>
+      <span id="pinnedClock" class="pinned-timer-clock">00:00:00</span>
+      <button id="unpinDl" type="button" title="Lösen">×</button>
+    </div>
+    <span id="who"></span>
+    <button id="bSet" data-i="settings"></button>
+    <button id="bOut" data-i="logout"></button>
+  </header>
   <main>
     <div class="panel">
-      <div class="nav"><button id="prev" aria-label="‹">‹</button><h2 id="mTitle"></h2><button id="next" aria-label="›">›</button><button id="bToday" data-i="today"></button><button class="primary" id="bNew" data-i="newEvent"></button></div>
+      <div class="nav">
+        <button id="prev" aria-label="‹">‹</button>
+        <h2 id="mTitle"></h2>
+        <button id="next" aria-label="›">›</button>
+        <button id="bToday" data-i="today"></button>
+        <button class="primary" id="bNew" data-i="newEvent"></button>
+      </div>
       <div class="grid" id="grid"></div>
     </div>
     <aside class="panel"><h3 data-i="deadlines"></h3><div id="dl"></div></aside>
   </main>
 </div>
+
 <dialog id="dEv">
   <h3 id="evH"></h3>
   <label class="f" data-i="evTitle"></label><input id="eTitle" maxlength="120">
@@ -394,6 +502,7 @@ dialog h3 {
   <p class="err" id="eErr"></p>
   <div class="row"><button class="danger hidden" id="eDel" data-i="delete"></button><span class="sp"></span><button id="eCancel" data-i="cancel"></button><button class="primary" id="eSave" data-i="save"></button></div>
 </dialog>
+
 <dialog id="dSet">
   <h3 data-i="settings"></h3>
   <label class="f" data-i="language"></label><select id="sLang"></select>

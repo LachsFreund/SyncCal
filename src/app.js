@@ -15,7 +15,9 @@ const L={
 (function () {
   const $ = (id) => document.getElementById(id);
   let me, events = [], users = [], cur = new Date(), editing = null;
-  const lang = () => (L[me.language] ? me.language : 'en');
+  let pinnedId = localStorage.getItem('sc_pinned_dl') || null;
+
+  const lang = () => (me && L[me.language] ? me.language : 'en');
   const t = (k) => L[lang()].split('|')[K.indexOf(k)];
   const api = async (m, u, b) => {
     const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
@@ -23,7 +25,11 @@ const L={
     if (!r.ok) throw new Error(j.error || 'server');
     return j;
   };
-  const i18n = () => { document.documentElement.lang = lang(); document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i))); $('eTz').textContent = '(' + me.timezone + ')'; };
+  const i18n = () => {
+    document.documentElement.lang = lang();
+    document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i)));
+    if (me) $('eTz').textContent = '(' + me.timezone + ')';
+  };
 
   // ---- Zeitzonen
   const offset = (ts, tz) => {
@@ -42,6 +48,47 @@ const L={
   const fmtDl = (iso) => new Intl.DateTimeFormat(lang(), { timeZone: me.timezone, year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short', hour12: me.time_format === '12' }).format(new Date(iso));
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+  // ---- Gepinnter roter Timer rechts oben
+  function setPinned(id) {
+    pinnedId = id ? String(id) : null;
+    if (pinnedId) localStorage.setItem('sc_pinned_dl', pinnedId);
+    else localStorage.removeItem('sc_pinned_dl');
+    updatePinnedTimer();
+    render();
+  }
+
+  function formatCountdown(ms) {
+    const neg = ms < 0;
+    const totalSec = Math.floor(Math.abs(ms) / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const hms = [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
+    const core = days > 0 ? `${days}d ${hms}` : hms;
+    return neg ? `-${core}` : core;
+  }
+
+  function updatePinnedTimer() {
+    const box = $('pinnedTimer');
+    if (!box) return;
+    const ev = pinnedId ? events.find((x) => String(x.id) === pinnedId && x.deadline) : null;
+    if (!ev) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    $('pinnedTitle').textContent = ev.title;
+    $('pinnedClock').textContent = formatCountdown(new Date(ev.deadline).getTime() - Date.now());
+  }
+
+  $('unpinDl').onclick = (ev) => {
+    ev.stopPropagation();
+    setPinned(null);
+  };
+
+  setInterval(updatePinnedTimer, 1000);
+
   // ---- Kalender
   function render() {
     const y = cur.getFullYear(), m = cur.getMonth(), g = $('grid');
@@ -59,17 +106,32 @@ const L={
       });
       c.onclick = () => openEv(null, k); g.append(c);
     }
+
     const now = Date.now();
-    const list = events.filter((e) => e.deadline).sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).filter((e) => new Date(e.deadline) > now - 7 * 864e5);
+    const list = events
+      .filter((e) => e.deadline)
+      .sort((a, b) => {
+        const aPin = String(a.id) === pinnedId ? 1 : 0;
+        const bPin = String(b.id) === pinnedId ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        return new Date(a.deadline) - new Date(b.deadline);
+      })
+      .filter((e) => new Date(e.deadline) > now - 7 * 864e5);
+
     $('dl').innerHTML = list.length ? '' : `<p style="color:var(--mute)">${t('empty')}</p>`;
     list.forEach((e) => {
-      const d = document.createElement('div'), late = new Date(e.deadline) < now; d.className = 'item';
+      const isPinned = String(e.id) === pinnedId;
+      const d = document.createElement('div'), late = new Date(e.deadline) < now;
+      d.className = 'item' + (isPinned ? ' pinned' : '');
       const names = e.users.map((id) => (users.find((u) => u.id === id) || {}).username).filter(Boolean).join(', ');
-      d.innerHTML = `<b></b><small class="${late ? 'late' : ''}">${late ? t('late') : t('due')}: ${fmtDl(e.deadline)}</small><br><small></small>`;
+      d.innerHTML = `<div class="item-head"><b></b>${isPinned ? '<span class="pin-tag">PINNED</span>' : ''}</div><small class="${late ? 'late' : ''}">${late ? t('late') : t('due')}: ${fmtDl(e.deadline)}</small><br><small></small>`;
       d.querySelector('b').textContent = e.title;
       d.querySelectorAll('small')[1].textContent = `${t('by')} ${e.creator}${names ? ' → ' + names : ''}`;
-      d.onclick = () => openEv(e); $('dl').append(d);
+      d.onclick = () => setPinned(isPinned ? null : e.id);
+      $('dl').append(d);
     });
+
+    updatePinnedTimer();
   }
   $('prev').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); };
   $('next').onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); };
@@ -101,7 +163,13 @@ const L={
       events = events.filter((x) => x.id !== s.id).concat(s); $('dEv').close(); render();
     } catch { $('eErr').textContent = t('eGen'); }
   };
-  $('eDel').onclick = async () => { await api('DELETE', '/api/events/' + editing.id); events = events.filter((x) => x.id !== editing.id); $('dEv').close(); render(); };
+  $('eDel').onclick = async () => {
+    if (String(editing.id) === pinnedId) setPinned(null);
+    await api('DELETE', '/api/events/' + editing.id);
+    events = events.filter((x) => x.id !== editing.id);
+    $('dEv').close();
+    render();
+  };
 
   // ---- Profil
   $('sLang').innerHTML = Object.keys(L).map((c) => `<option value="${c}">${new Intl.DisplayNames([c], { type: 'language' }).of(c)}</option>`).join('');

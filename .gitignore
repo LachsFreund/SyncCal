@@ -2,3 +2,4 @@ node_modules
 .build
 dist
 .access-key
+package-lock.json

@@ -128,7 +128,6 @@ header h1 {
   display: none;
 }
 
-/* Großer roter gepinnter Timer rechts oben */
 .pinned-timer {
   display: flex;
   align-items: center;
@@ -235,7 +234,6 @@ main {
   backdrop-filter: blur(6px);
 }
 
-/* Meldung rechts neben dem Deadline-Fenster, was wann geendet hat */
 .ended-box {
   border-color: rgba(255, 77, 58, 0.45);
   background: linear-gradient(180deg, rgba(255, 77, 58, 0.08), var(--panel));
@@ -571,7 +569,9 @@ dialog h3 {
   display: none !important;
 }
 
-/* ---- Erledigt / Priorität / Filter / Suche ---- */
+.badge.idea { color: #c4b0ff; background: rgba(139, 108, 255, 0.2); }
+.badge.progress { color: #8cc4ff; background: rgba(66, 140, 255, 0.2); }
+#vStatusSel { width: auto; min-width: 150px; }
 .filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .seg { display: flex; }
 #app .seg button { flex: 1; border-radius: 0; padding: 5px 8px; }
@@ -658,6 +658,10 @@ dialog h3 {
       <span id="vUsersVal"></span>
     </div>
     <div class="detail-row">
+      <span class="detail-lbl" data-i="status"></span>
+      <select id="vStatusSel"><option value="idea"></option><option value="progress"></option><option value="open"></option></select>
+    </div>
+    <div class="detail-row">
       <span class="detail-lbl" data-i="priority"></span>
       <span id="vPrio"></span>
     </div>
@@ -684,6 +688,7 @@ dialog h3 {
   <label class="f" data-i="evTitle"></label><input id="eTitle" maxlength="120">
   <label class="f" data-i="evDate"></label><input id="eDate" type="date">
   <label class="f"><span data-i="evDeadline"></span> <small id="eTz" style="font-weight:400;color:var(--muted)"></small></label><input id="eDl" type="datetime-local">
+  <label class="f" data-i="status"></label><select id="eStatus"><option value="idea"></option><option value="progress"></option><option value="open"></option></select>
   <label class="f" data-i="priority"></label><select id="ePrio"><option value="normal"></option><option value="important"></option><option value="urgent"></option></select>
   <label class="f" data-i="evNotes"></label><textarea id="eNotes" rows="3"></textarea>
   <label class="f" data-i="evUsers"></label><div class="users" id="eUsers"></div>

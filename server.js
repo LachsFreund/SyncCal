@@ -44,6 +44,15 @@ async function init() {
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+// --- Live-Updates: alle verbundenen Browser laden neu, sobald sich Termine ändern (Server-Sent Events)
+const streams = new Set();
+function broadcast() { for (const r of streams) { try { r.write('data: changed\n\n'); } catch { streams.delete(r); } } }
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'GET' && (req.path.startsWith('/events') || req.path === '/register')) {
+    res.on('finish', () => { if (res.statusCode < 400) broadcast(); });
+  }
+  next();
+});
 app.use(express.static('dist'));
 
 const validTz = (z) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return !!z; } catch { return false; } };
@@ -132,6 +141,15 @@ async function save(req, res, id) {
 
 app.post('/api/events', auth, wrap((req, res) => save(req, res)));
 app.put('/api/events/:id', auth, wrap((req, res) => save(req, res, +req.params.id)));
+app.get('/api/stream', auth, (req, res) => {
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  res.flushHeaders();
+  res.write('retry: 5000\n\n');
+  streams.add(res);
+  const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch {} }, 25000);
+  req.on('close', () => { clearInterval(ping); streams.delete(res); });
+});
+
 app.put('/api/events/:id/done', auth, wrap(async (req, res) => {
   const id = +req.params.id;
   const vis = await q('SELECT 1 FROM events e WHERE e.id=$1 AND (e.created_by=$2 OR EXISTS(SELECT 1 FROM event_users x WHERE x.event_id=e.id AND x.user_id=$2))', [id, req.user.id]);

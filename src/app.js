@@ -1,22 +1,27 @@
-const K='today newEvent deadlines evTitle evDate evDeadline evNotes evUsers delete cancel save settings logout language timezone timeFormat editEv empty by late due me eGen eEv done open fMe fAll priority pNormal pImportant pUrgent search pin unpin reopen status sIdea sProgress'.split(' ');
+const K='today newEvent deadlines evTitle evDate evDeadline evNotes evUsers delete cancel save settings logout language timezone timeFormat editEv empty by late due me eGen eEv done open fMe fAll priority pNormal pImportant pUrgent search pin unpin reopen status sIdea sProgress pinnedH noPins'.split(' ');
 const L={
-  de:'Heute|Neuer Termin|Aufgaben & Deadlines|Titel|Datum|Deadline (optional)|Notizen|Gilt für Accounts|Löschen|Abbrechen|Speichern|Profil|Abmelden|Sprache|Zeitzone|Zeitformat|Termin bearbeiten|Keine Aufgaben oder Deadlines.|von|überfällig|fällig|ich|Etwas ist schiefgelaufen.|Titel und Datum angeben.|Erledigt|Offen|Für mich|Alle|Priorität|Normal|Wichtig|Dringend|Titel oder Notiz suchen…|Anpinnen|Lösen|Wieder öffnen|Status|Idee|In Arbeit',
-  en:'Today|New event|Tasks & deadlines|Title|Date|Deadline (optional)|Notes|Applies to accounts|Delete|Cancel|Save|Profile|Sign out|Language|Time zone|Time format|Edit event|No tasks or deadlines.|by|overdue|due|me|Something went wrong.|Enter a title and a date.|Done|Open|For me|All|Priority|Normal|Important|Urgent|Search title or notes…|Pin|Unpin|Reopen|Status|Idea|In progress',
-  fr:'Aujourd’hui|Nouvel événement|Tâches & échéances|Titre|Date|Échéance (facultatif)|Notes|Concerne les comptes|Supprimer|Annuler|Enregistrer|Profil|Se déconnecter|Langue|Fuseau horaire|Format de l’heure|Modifier l’événement|Aucune tâche ni échéance.|par|en retard|échéance|moi|Une erreur s’est produite.|Saisissez un titre et une date.|Terminé|Ouvert|Pour moi|Tous|Priorité|Normale|Importante|Urgente|Rechercher titre ou note…|Épingler|Détacher|Rouvrir|Statut|Idée|En cours',
-  es:'Hoy|Nuevo evento|Tareas y plazos|Título|Fecha|Plazo (opcional)|Notas|Aplica a las cuentas|Eliminar|Cancelar|Guardar|Perfil|Cerrar sesión|Idioma|Zona horaria|Formato de hora|Editar evento|No hay tareas ni plazos.|de|vencido|vence|yo|Algo salió mal.|Introduce un título y una fecha.|Hecho|Abierto|Para mí|Todos|Prioridad|Normal|Importante|Urgente|Buscar título o nota…|Fijar|Soltar|Reabrir|Estado|Idea|En curso',
-  it:'Oggi|Nuovo evento|Attività e scadenze|Titolo|Data|Scadenza (facoltativa)|Note|Vale per gli account|Elimina|Annulla|Salva|Profilo|Esci|Lingua|Fuso orario|Formato ora|Modifica evento|Nessuna attività o scadenza.|di|scaduto|scade|io|Qualcosa è andato storto.|Inserisci titolo e data.|Fatto|Aperto|Per me|Tutti|Priorità|Normale|Importante|Urgente|Cerca titolo o nota…|Fissa|Rimuovi|Riapri|Stato|Idea|In corso',
-  pt:'Hoje|Novo evento|Tarefas e prazos|Título|Data|Prazo (opcional)|Notas|Vale para as contas|Excluir|Cancelar|Salvar|Perfil|Sair|Idioma|Fuso horário|Formato de hora|Editar evento|Sem tarefas ou prazos.|por|atrasado|vence|eu|Algo deu errado.|Informe título e data.|Concluído|Aberto|Para mim|Todos|Prioridade|Normal|Importante|Urgente|Buscar título ou nota…|Fixar|Soltar|Reabrir|Estado|Ideia|Em curso',
-  nl:'Vandaag|Nieuwe afspraak|Taken & deadlines|Titel|Datum|Deadline (optioneel)|Notities|Geldt voor accounts|Verwijderen|Annuleren|Opslaan|Profiel|Uitloggen|Taal|Tijdzone|Tijdnotatie|Afspraak bewerken|Geen taken of deadlines.|door|verlopen|deadline|ik|Er ging iets mis.|Voer titel en datum in.|Klaar|Open|Voor mij|Alle|Prioriteit|Normaal|Belangrijk|Urgent|Zoek titel of notitie…|Vastpinnen|Losmaken|Heropenen|Status|Idee|In uitvoering',
-  pl:'Dziś|Nowe wydarzenie|Zadania i terminy|Tytuł|Data|Termin (opcjonalnie)|Notatki|Dotyczy kont|Usuń|Anuluj|Zapisz|Profil|Wyloguj|Język|Strefa czasowa|Format czasu|Edytuj wydarzenie|Brak zadań i terminów.|od|po terminie|termin|ja|Coś poszło nie tak.|Podaj tytuł i datę.|Gotowe|Otwarte|Dla mnie|Wszystkie|Priorytet|Normalny|Ważny|Pilny|Szukaj tytułu lub notatki…|Przypnij|Odepnij|Otwórz ponownie|Status|Pomysł|W toku',
-  tr:'Bugün|Yeni etkinlik|Görevler ve tarihler|Başlık|Tarih|Son tarih (isteğe bağlı)|Notlar|Geçerli hesaplar|Sil|İptal|Kaydet|Profil|Çıkış yap|Dil|Saat dilimi|Saat biçimi|Etkinliği düzenle|Görev veya son tarih yok.|ekleyen|gecikmiş|son tarih|ben|Bir şeyler ters gitti.|Başlık ve tarih girin.|Tamamlandı|Açık|Bana ait|Tümü|Öncelik|Normal|Önemli|Acil|Başlık veya not ara…|Sabitle|Sabitlemeyi kaldır|Yeniden aç|Durum|Fikir|Devam ediyor',
-  ru:'Сегодня|Новое событие|Задачи и дедлайны|Название|Дата|Дедлайн (необязательно)|Заметки|Для аккаунтов|Удалить|Отмена|Сохранить|Профиль|Выйти|Язык|Часовой пояс|Формат времени|Изменить событие|Задач и дедлайнов нет.|от|просрочено|срок|я|Что-то пошло не так.|Укажите название и дату.|Готово|Открыто|Мои|Все|Приоритет|Обычный|Важный|Срочный|Поиск по названию или заметке…|Закрепить|Открепить|Открыть снова|Статус|Идея|В работе'
+  de:'Heute|Neuer Termin|Aufgaben & Deadlines|Titel|Datum|Deadline (optional)|Notizen|Gilt für Accounts|Löschen|Abbrechen|Speichern|Profil|Abmelden|Sprache|Zeitzone|Zeitformat|Termin bearbeiten|Keine Aufgaben oder Deadlines.|von|überfällig|fällig|ich|Etwas ist schiefgelaufen.|Titel und Datum angeben.|Erledigt|Offen|Für mich|Alle|Priorität|Normal|Wichtig|Dringend|Titel oder Notiz suchen…|Anpinnen|Lösen|Wieder öffnen|Status|Idee|In Arbeit|Angepinnt|Pinne Termine mit 📌, um hier ihren Countdown zu sehen.',
+  en:'Today|New event|Tasks & deadlines|Title|Date|Deadline (optional)|Notes|Applies to accounts|Delete|Cancel|Save|Profile|Sign out|Language|Time zone|Time format|Edit event|No tasks or deadlines.|by|overdue|due|me|Something went wrong.|Enter a title and a date.|Done|Open|For me|All|Priority|Normal|Important|Urgent|Search title or notes…|Pin|Unpin|Reopen|Status|Idea|In progress|Pinned|Pin events with 📌 to see their countdown here.',
+  fr:'Aujourd’hui|Nouvel événement|Tâches & échéances|Titre|Date|Échéance (facultatif)|Notes|Concerne les comptes|Supprimer|Annuler|Enregistrer|Profil|Se déconnecter|Langue|Fuseau horaire|Format de l’heure|Modifier l’événement|Aucune tâche ni échéance.|par|en retard|échéance|moi|Une erreur s’est produite.|Saisissez un titre et une date.|Terminé|Ouvert|Pour moi|Tous|Priorité|Normale|Importante|Urgente|Rechercher titre ou note…|Épingler|Détacher|Rouvrir|Statut|Idée|En cours|Épinglés|Épinglez des événements avec 📌 pour voir leur compte à rebours ici.',
+  es:'Hoy|Nuevo evento|Tareas y plazos|Título|Fecha|Plazo (opcional)|Notas|Aplica a las cuentas|Eliminar|Cancelar|Guardar|Perfil|Cerrar sesión|Idioma|Zona horaria|Formato de hora|Editar evento|No hay tareas ni plazos.|de|vencido|vence|yo|Algo salió mal.|Introduce un título y una fecha.|Hecho|Abierto|Para mí|Todos|Prioridad|Normal|Importante|Urgente|Buscar título o nota…|Fijar|Soltar|Reabrir|Estado|Idea|En curso|Fijados|Fija eventos con 📌 para ver aquí su cuenta atrás.',
+  it:'Oggi|Nuovo evento|Attività e scadenze|Titolo|Data|Scadenza (facoltativa)|Note|Vale per gli account|Elimina|Annulla|Salva|Profilo|Esci|Lingua|Fuso orario|Formato ora|Modifica evento|Nessuna attività o scadenza.|di|scaduto|scade|io|Qualcosa è andato storto.|Inserisci titolo e data.|Fatto|Aperto|Per me|Tutti|Priorità|Normale|Importante|Urgente|Cerca titolo o nota…|Fissa|Rimuovi|Riapri|Stato|Idea|In corso|Fissati|Fissa gli eventi con 📌 per vedere qui il conto alla rovescia.',
+  pt:'Hoje|Novo evento|Tarefas e prazos|Título|Data|Prazo (opcional)|Notas|Vale para as contas|Excluir|Cancelar|Salvar|Perfil|Sair|Idioma|Fuso horário|Formato de hora|Editar evento|Sem tarefas ou prazos.|por|atrasado|vence|eu|Algo deu errado.|Informe título e data.|Concluído|Aberto|Para mim|Todos|Prioridade|Normal|Importante|Urgente|Buscar título ou nota…|Fixar|Soltar|Reabrir|Estado|Ideia|Em curso|Fixados|Fixe eventos com 📌 para ver aqui a contagem decrescente.',
+  nl:'Vandaag|Nieuwe afspraak|Taken & deadlines|Titel|Datum|Deadline (optioneel)|Notities|Geldt voor accounts|Verwijderen|Annuleren|Opslaan|Profiel|Uitloggen|Taal|Tijdzone|Tijdnotatie|Afspraak bewerken|Geen taken of deadlines.|door|verlopen|deadline|ik|Er ging iets mis.|Voer titel en datum in.|Klaar|Open|Voor mij|Alle|Prioriteit|Normaal|Belangrijk|Urgent|Zoek titel of notitie…|Vastpinnen|Losmaken|Heropenen|Status|Idee|In uitvoering|Vastgepind|Pin afspraken met 📌 om hier de aftelling te zien.',
+  pl:'Dziś|Nowe wydarzenie|Zadania i terminy|Tytuł|Data|Termin (opcjonalnie)|Notatki|Dotyczy kont|Usuń|Anuluj|Zapisz|Profil|Wyloguj|Język|Strefa czasowa|Format czasu|Edytuj wydarzenie|Brak zadań i terminów.|od|po terminie|termin|ja|Coś poszło nie tak.|Podaj tytuł i datę.|Gotowe|Otwarte|Dla mnie|Wszystkie|Priorytet|Normalny|Ważny|Pilny|Szukaj tytułu lub notatki…|Przypnij|Odepnij|Otwórz ponownie|Status|Pomysł|W toku|Przypięte|Przypnij wydarzenia 📌, aby zobaczyć tu odliczanie.',
+  tr:'Bugün|Yeni etkinlik|Görevler ve tarihler|Başlık|Tarih|Son tarih (isteğe bağlı)|Notlar|Geçerli hesaplar|Sil|İptal|Kaydet|Profil|Çıkış yap|Dil|Saat dilimi|Saat biçimi|Etkinliği düzenle|Görev veya son tarih yok.|ekleyen|gecikmiş|son tarih|ben|Bir şeyler ters gitti.|Başlık ve tarih girin.|Tamamlandı|Açık|Bana ait|Tümü|Öncelik|Normal|Önemli|Acil|Başlık veya not ara…|Sabitle|Sabitlemeyi kaldır|Yeniden aç|Durum|Fikir|Devam ediyor|Sabitlenenler|Geri sayımı burada görmek için etkinlikleri 📌 ile sabitle.',
+  ru:'Сегодня|Новое событие|Задачи и дедлайны|Название|Дата|Дедлайн (необязательно)|Заметки|Для аккаунтов|Удалить|Отмена|Сохранить|Профиль|Выйти|Язык|Часовой пояс|Формат времени|Изменить событие|Задач и дедлайнов нет.|от|просрочено|срок|я|Что-то пошло не так.|Укажите название и дату.|Готово|Открыто|Мои|Все|Приоритет|Обычный|Важный|Срочный|Поиск по названию или заметке…|Закрепить|Открепить|Открыть снова|Статус|Идея|В работе|Закреплённые|Закрепляйте события через 📌, чтобы видеть здесь обратный отсчёт.'
 };
 
 (function () {
   const $ = (id) => document.getElementById(id);
   let me, events = [], users = [], cur = new Date(), editing = null, viewing = null;
-  let pinnedId = localStorage.getItem('sc_pinned_item') || null;
-  let lastEndedSig = '';
+  const loadPins = () => {
+    try { const x = JSON.parse(localStorage.getItem('sc_pinned_items') || 'null'); if (Array.isArray(x)) return x.map(String); } catch {}
+    const old = localStorage.getItem('sc_pinned_item'); return old ? [old] : [];
+  };
+  let pinnedIds = loadPins(), pinSig = '';
+  const savePins = () => { localStorage.setItem('sc_pinned_items', JSON.stringify(pinnedIds)); localStorage.removeItem('sc_pinned_item'); };
+  const pinned = (id) => pinnedIds.includes(String(id));
   let filter = localStorage.getItem('sc_filter') || 'all', query = '';
 
   const lang = () => (me && L[me.language] ? me.language : 'en');
@@ -32,7 +37,6 @@ const L={
     document.querySelectorAll('[data-i]').forEach((e) => (e.textContent = t(e.dataset.i)));
     $('vDateLbl').textContent = t('evDate');
     $('vClose').textContent = t('cancel');
-    $('endedHeading').textContent = lang() === 'de' ? 'Abgelaufen / Geendet' : 'Ended';
     if (me) $('eTz').textContent = '(' + me.timezone + ')';
     $('qSearch').placeholder = t('search');
     ['eStatus', 'vStatusSel'].forEach((id) => [...$(id).options].forEach((o) => (o.textContent = statusLabel(o.value))));
@@ -57,11 +61,10 @@ const L={
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
   
-  function setPinned(id) {
-    pinnedId = id ? String(id) : null;
-    if (pinnedId) localStorage.setItem('sc_pinned_item', pinnedId);
-    else localStorage.removeItem('sc_pinned_item');
-    updatePinnedTimer();
+  function togglePin(id) {
+    id = String(id);
+    pinnedIds = pinned(id) ? pinnedIds.filter((x) => x !== id) : [...pinnedIds, id];
+    savePins();
     render();
     if (viewing && $('dView').open) syncViewButtons(viewing);
   }
@@ -116,67 +119,44 @@ const L={
     } catch { render(); }
   }
 
-  function renderEndedNotice(now) {
-    const box = $('endedNotice');
-    const listEl = $('endedList');
-    if (!box || !listEl || !me) return;
-
-    const ended = events
-      .filter((e) => isAssignedToMe(e) && !isDoneByMe(e) && getTargetMs(e) <= now)
-      .sort((a, b) => getTargetMs(b) - getTargetMs(a))
-      .slice(0, 8);
-
-    const sig = ended.map((e) => `${e.id}:${getTargetMs(e)}`).join('|');
-    if (sig === lastEndedSig) return;
-    lastEndedSig = sig;
-
-    if (!ended.length) {
-      box.classList.add('hidden');
-      listEl.innerHTML = '';
-      return;
+  // Alle angepinnten Termine mit Live-Countdown (rechts)
+  function updatePinnedTimer() {
+    const box = $('pinnedList');
+    if (!box || !me) return;
+    const now = Date.now();
+    const list = pinnedIds.map((id) => events.find((x) => String(x.id) === id)).filter(Boolean).sort((x, y) => getTargetMs(x) - getTargetMs(y));
+    const sig = lang() + '|' + list.map((e) => `${e.id}:${e.title}:${getTargetMs(e)}:${prio(e)}:${isDoneByMe(e)}`).join('|');
+    if (sig !== pinSig) {
+      pinSig = sig;
+      box.innerHTML = '';
+      if (!list.length) {
+        const p = document.createElement('p'); p.className = 'pin-empty'; p.textContent = t('noPins'); box.append(p);
+      }
+      list.forEach((e) => {
+        const row = document.createElement('div');
+        row.className = 'pin-row' + (prio(e) !== 'normal' ? ' p-' + prio(e) : '') + (isDoneByMe(e) ? ' is-done' : '');
+        row.innerHTML = '<div class="pin-meta"><b></b><small></small></div><span class="pin-clock"></span><button type="button" class="unpin">×</button>';
+        row.querySelector('b').textContent = e.title;
+        row.querySelector('small').textContent = formatEndedAt(e);
+        const clock = row.querySelector('.pin-clock'); clock.dataset.ts = getTargetMs(e);
+        const x = row.querySelector('.unpin'); x.title = t('unpin'); x.setAttribute('aria-label', t('unpin'));
+        x.onclick = (ev) => { ev.stopPropagation(); togglePin(e.id); };
+        row.onclick = () => openView(e);
+        box.append(row);
+      });
     }
-
-    box.classList.remove('hidden');
-    listEl.innerHTML = '';
-    const prefix = lang() === 'de' ? 'Geendet am' : 'Ended at';
-
-    ended.forEach((e) => {
-      const row = document.createElement('div');
-      row.className = 'ended-row';
-      row.innerHTML = `<b></b><small></small>`;
-      row.querySelector('b').textContent = e.title;
-      row.querySelector('small').textContent = `${prefix}: ${formatEndedAt(e)}`;
-      row.onclick = () => openView(e);
-      listEl.append(row);
+    box.querySelectorAll('.pin-clock').forEach((c) => {
+      const ms = +c.dataset.ts - now;
+      c.textContent = formatCountdown(ms);
+      c.classList.toggle('over', ms <= 0);
     });
   }
-
-  function updatePinnedTimer() {
-    const now = Date.now();
-    renderEndedNotice(now);
-
-    const box = $('pinnedTimer');
-    if (!box) return;
-    const ev = pinnedId ? events.find((x) => String(x.id) === pinnedId) : null;
-    if (!ev) {
-      box.classList.add('hidden');
-      return;
-    }
-    box.classList.remove('hidden');
-    $('pinnedTitle').textContent = ev.title;
-    $('pinnedClock').textContent = formatCountdown(getTargetMs(ev) - now);
-  }
-
-  $('unpinDl').onclick = (ev) => {
-    ev.stopPropagation();
-    setPinned(null);
-  };
 
   setInterval(updatePinnedTimer, 1000);
 
   
   function syncViewButtons(ev) {
-    const isPinned = String(ev.id) === pinnedId;
+    const isPinned = pinned(ev.id);
     const pinBtn = $('vPin');
     pinBtn.classList.toggle('active', isPinned);
     pinBtn.textContent = '📌 ' + (isPinned ? t('unpin') : t('pin'));
@@ -228,7 +208,7 @@ const L={
 
   $('vPin').onclick = () => {
     if (!viewing) return;
-    setPinned(String(viewing.id) === pinnedId ? null : viewing.id);
+    togglePin(viewing.id);
   };
   $('vEdit').onclick = () => {
     if (!viewing) return;
@@ -240,7 +220,6 @@ const L={
 
   
   function render() {
-    lastEndedSig = '';
     const y = cur.getFullYear(), m = cur.getMonth(), g = $('grid');
     $('mTitle').textContent = new Intl.DateTimeFormat(lang(), { month: 'long', year: 'numeric' }).format(cur);
     const lead = (new Date(y, m, 1).getDay() + 6) % 7; g.innerHTML = '';
@@ -264,12 +243,12 @@ const L={
     if (filter === 'open') list = list.filter((e) => !isDoneByMe(e));
     if (q) list = list.filter((e) => (e.title + ' ' + (e.notes || '')).toLowerCase().includes(q));
     else if (filter !== 'open') list = list.filter((e) => getTargetMs(e) > now - 7 * 864e5);
-    const rank = (e) => (String(e.id) === pinnedId ? 0 : isDoneByMe(e) ? 2 : 1);
+    const rank = (e) => (pinned(e.id) ? 0 : isDoneByMe(e) ? 2 : 1);
     list.sort((x, y) => rank(x) - rank(y) || getTargetMs(x) - getTargetMs(y));
 
     $('dl').innerHTML = list.length ? '' : `<p style="color:var(--muted)">${t('empty')}</p>`;
     list.forEach((e) => {
-      const isPinned = String(e.id) === pinnedId, dn = isDoneByMe(e), p = prio(e);
+      const isPinned = pinned(e.id), dn = isDoneByMe(e), p = prio(e);
       const late = !!e.deadline && !dn && new Date(e.deadline) < now;
       const d = document.createElement('div');
       d.className = 'item' + (isPinned ? ' pinned' : '') + (dn ? ' is-done' : '') + (p !== 'normal' ? ' p-' + p : '');
@@ -294,7 +273,7 @@ const L={
       const pb = document.createElement('button');
       pb.type = 'button'; pb.className = 'pin-mini' + (isPinned ? ' active' : ''); pb.textContent = '📌';
       pb.title = isPinned ? t('unpin') : t('pin'); pb.setAttribute('aria-label', pb.title); pb.setAttribute('aria-pressed', isPinned);
-      pb.onclick = (ev) => { ev.stopPropagation(); setPinned(isPinned ? null : e.id); };
+      pb.onclick = (ev) => { ev.stopPropagation(); togglePin(e.id); };
       tags.append(pb);
 
       d.querySelector('small').textContent = timeLabel;
@@ -343,7 +322,7 @@ const L={
     } catch { $('eErr').textContent = t('eGen'); }
   };
   $('eDel').onclick = async () => {
-    if (String(editing.id) === pinnedId) setPinned(null);
+    if (pinned(editing.id)) { pinnedIds = pinnedIds.filter((x) => x !== String(editing.id)); savePins(); }
     await api('DELETE', '/api/events/' + editing.id);
     events = events.filter((x) => x.id !== editing.id);
     $('dEv').close();
@@ -365,11 +344,36 @@ const L={
   };
   $('bOut').onclick = async () => { await api('POST', '/api/logout'); location.reload(); };
 
+  // ---- Live-Updates: Server meldet Änderungen per Stream; zusätzlich Abgleich alle 30 s und beim Zurückkehren in den Tab
+  let refreshing = false;
+  async function refresh() {
+    if (refreshing || !me) return;
+    refreshing = true;
+    try {
+      const [u, e] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/events')]);
+      users = u; events = e;
+      const keep = pinnedIds.filter((id) => events.some((x) => String(x.id) === id));
+      if (keep.length !== pinnedIds.length) { pinnedIds = keep; savePins(); }
+      if (viewing) {
+        const v = events.find((x) => x.id === viewing.id);
+        if ($('dView').open) { if (v) fillView(v); else $('dView').close(); } else if (v) viewing = v;
+      }
+      render();
+    } catch (err) { if (err.message === 'auth') location.reload(); }
+    finally { refreshing = false; }
+  }
+  function startLive() {
+    if (window.EventSource) { const es = new EventSource('/api/stream'); es.onmessage = () => refresh(); }
+    setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  }
+
   window.SyncCal = {
     start: async (u) => {
       me = u; i18n(); $('who').textContent = me.username;
       [users, events] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/events')]);
       render();
+      startLive();
     },
   };
 })();

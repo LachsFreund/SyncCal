@@ -164,9 +164,6 @@ main {
     grid-template-columns: 1fr;
     gap: 10px;
   }
-  .pinned-timer-clock {
-    font-size: 18px;
-  }
 }
 
 .panel {
@@ -337,18 +334,6 @@ main {
   font-size: 13.5px;
 }
 
-.pin-tag {
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #ff7a6b;
-  background: rgba(255, 77, 58, 0.2);
-  padding: 1px 6px;
-  border-radius: 4px;
-  flex: none;
-}
-
 .item small {
   color: var(--muted);
   font-size: 12px;
@@ -386,6 +371,19 @@ dialog {
   width: min(480px, 94vw);
   padding: 20px 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+dialog#dConfirm {
+  width: min(380px, 92vw);
+  border-color: rgba(217, 83, 79, 0.55);
+}
+
+.confirm-msg {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+  word-break: break-word;
 }
 
 dialog::backdrop {
@@ -502,18 +500,12 @@ dialog h3 {
 .badge.done { color: #7fe3a2; background: rgba(61, 200, 120, 0.18); }
 .badge.p-important { color: #f5a524; background: rgba(245, 165, 36, 0.16); }
 .badge.p-urgent { color: #ff6b8f; background: rgba(255, 59, 107, 0.2); }
-#app button.pin-mini { padding: 1px 6px; font-size: 12px; background: transparent; border-color: transparent; opacity: 0.55; }
+#app button.pin-mini { padding: 1px 6px; font-size: 11px; background: transparent; border-color: transparent; opacity: 0.65; }
 #app button.pin-mini:hover { opacity: 1; background: var(--surface-2); }
-#app button.pin-mini.active { opacity: 1; background: rgba(255, 77, 58, 0.2); border-color: var(--hot); }
+#app button.pin-mini.active { opacity: 1; background: rgba(255, 77, 58, 0.2); border-color: var(--hot); color: #ff8678; }
 .chip.p-important { border-left-color: #f5a524; }
 .chip.p-urgent { border-left-color: #ff3b6b; }
 .chip.is-done { opacity: 0.5; text-decoration: line-through; }
-
-/* ---- Löschen-Button an der Karte ---- */
-.item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
-#app .del-mini { padding: 2px 8px; font-size: 12px; color: var(--hot); background: transparent; border-color: transparent; }
-#app .del-mini:hover:not(:disabled) { border-color: var(--hot); background: rgba(255, 77, 58, 0.12); }
-#app .del-mini:disabled { opacity: 0.35; cursor: not-allowed; color: var(--muted); }
 
 /* ---- Angepinnte Timer (rechts) ---- */
 .pin-box { border-color: rgba(255, 77, 58, 0.45); background: linear-gradient(180deg, rgba(255, 77, 58, 0.08), var(--panel)); }
@@ -599,6 +591,7 @@ dialog h3 {
     </div>
   </div>
   <div class="row">
+    <button type="button" class="danger hidden" id="vDel" data-i="delete"></button>
     <button type="button" class="primary" id="vDone"></button>
     <button type="button" class="pin-btn" id="vPin"></button>
     <button type="button" id="vEdit" class="hidden"></button>
@@ -618,6 +611,16 @@ dialog h3 {
   <label class="f" data-i="evUsers"></label><div class="users" id="eUsers"></div>
   <p class="err" id="eErr"></p>
   <div class="row"><button class="danger hidden" id="eDel" data-i="delete"></button><span class="sp"></span><button id="eCancel" data-i="cancel"></button><button class="primary" id="eSave" data-i="save"></button></div>
+</dialog>
+
+<dialog id="dConfirm">
+  <h3 id="cTitle" data-i="delete"></h3>
+  <p class="confirm-msg" id="cMsg"></p>
+  <div class="row">
+    <span class="sp"></span>
+    <button type="button" id="cNo" data-i="cancel"></button>
+    <button type="button" class="danger" id="cYes" data-i="delete"></button>
+  </div>
 </dialog>
 
 <dialog id="dSet">

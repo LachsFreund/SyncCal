@@ -1,15 +1,15 @@
 const K='today newEvent deadlines evTitle evDate evDeadline evNotes evUsers delete cancel save settings logout language timezone timeFormat editEv empty by late due me eGen eEv done open fMe fAll priority pNormal pImportant pUrgent search pin unpin reopen status sIdea sProgress pinnedH noPins delConfirm onlyOwner'.split(' ');
 const L={
-  de:'Heute|Neuer Termin|Aufgaben & Deadlines|Titel|Datum|Deadline (optional)|Notizen|Gilt für Accounts|Löschen|Abbrechen|Speichern|Profil|Abmelden|Sprache|Zeitzone|Zeitformat|Termin bearbeiten|Keine Aufgaben oder Deadlines.|von|überfällig|fällig|ich|Etwas ist schiefgelaufen.|Titel und Datum angeben.|Erledigt|Offen|Für mich|Alle|Priorität|Normal|Wichtig|Dringend|Titel oder Notiz suchen…|Anpinnen|Lösen|Wieder öffnen|Status|Idee|In Arbeit|Angepinnt|Pinne Termine mit 📌, um hier ihren Countdown zu sehen.|„{t}“ wirklich löschen?|Nur der Ersteller kann löschen',
-  en:'Today|New event|Tasks & deadlines|Title|Date|Deadline (optional)|Notes|Applies to accounts|Delete|Cancel|Save|Profile|Sign out|Language|Time zone|Time format|Edit event|No tasks or deadlines.|by|overdue|due|me|Something went wrong.|Enter a title and a date.|Done|Open|For me|All|Priority|Normal|Important|Urgent|Search title or notes…|Pin|Unpin|Reopen|Status|Idea|In progress|Pinned|Pin events with 📌 to see their countdown here.|Delete “{t}”?|Only the creator can delete',
-  fr:'Aujourd’hui|Nouvel événement|Tâches & échéances|Titre|Date|Échéance (facultatif)|Notes|Concerne les comptes|Supprimer|Annuler|Enregistrer|Profil|Se déconnecter|Langue|Fuseau horaire|Format de l’heure|Modifier l’événement|Aucune tâche ni échéance.|par|en retard|échéance|moi|Une erreur s’est produite.|Saisissez un titre et une date.|Terminé|Ouvert|Pour moi|Tous|Priorité|Normale|Importante|Urgente|Rechercher titre ou note…|Épingler|Détacher|Rouvrir|Statut|Idée|En cours|Épinglés|Épinglez des événements avec 📌 pour voir leur compte à rebours ici.|Supprimer « {t} » ?|Seul le créateur peut supprimer',
-  es:'Hoy|Nuevo evento|Tareas y plazos|Título|Fecha|Plazo (opcional)|Notas|Aplica a las cuentas|Eliminar|Cancelar|Guardar|Perfil|Cerrar sesión|Idioma|Zona horaria|Formato de hora|Editar evento|No hay tareas ni plazos.|de|vencido|vence|yo|Algo salió mal.|Introduce un título y una fecha.|Hecho|Abierto|Para mí|Todos|Prioridad|Normal|Importante|Urgente|Buscar título o nota…|Fijar|Soltar|Reabrir|Estado|Idea|En curso|Fijados|Fija eventos con 📌 para ver aquí su cuenta atrás.|¿Eliminar «{t}»?|Solo el creador puede eliminar',
-  it:'Oggi|Nuovo evento|Attività e scadenze|Titolo|Data|Scadenza (facoltativa)|Note|Vale per gli account|Elimina|Annulla|Salva|Profilo|Esci|Lingua|Fuso orario|Formato ora|Modifica evento|Nessuna attività o scadenza.|di|scaduto|scade|io|Qualcosa è andato storto.|Inserisci titolo e data.|Fatto|Aperto|Per me|Tutti|Priorità|Normale|Importante|Urgente|Cerca titolo o nota…|Fissa|Rimuovi|Riapri|Stato|Idea|In corso|Fissati|Fissa gli eventi con 📌 per vedere qui il conto alla rovescia.|Eliminare «{t}»?|Solo il creatore può eliminare',
-  pt:'Hoje|Novo evento|Tarefas e prazos|Título|Data|Prazo (opcional)|Notas|Vale para as contas|Excluir|Cancelar|Salvar|Perfil|Sair|Idioma|Fuso horário|Formato de hora|Editar evento|Sem tarefas ou prazos.|por|atrasado|vence|eu|Algo deu errado.|Informe título e data.|Concluído|Aberto|Para mim|Todos|Prioridade|Normal|Importante|Urgente|Buscar título ou nota…|Fixar|Soltar|Reabrir|Estado|Ideia|Em curso|Fixados|Fixe eventos com 📌 para ver aqui a contagem decrescente.|Excluir “{t}”?|Só o criador pode excluir',
-  nl:'Vandaag|Nieuwe afspraak|Taken & deadlines|Titel|Datum|Deadline (optioneel)|Notities|Geldt voor accounts|Verwijderen|Annuleren|Opslaan|Profiel|Uitloggen|Taal|Tijdzone|Tijdnotatie|Afspraak bewerken|Geen taken of deadlines.|door|verlopen|deadline|ik|Er ging iets mis.|Voer titel en datum in.|Klaar|Open|Voor mij|Alle|Prioriteit|Normaal|Belangrijk|Urgent|Zoek titel of notitie…|Vastpinnen|Losmaken|Heropenen|Status|Idee|In uitvoering|Vastgepind|Pin afspraken met 📌 om hier de aftelling te zien.|“{t}” verwijderen?|Alleen de maker kan verwijderen',
-  pl:'Dziś|Nowe wydarzenie|Zadania i terminy|Tytuł|Data|Termin (opcjonalnie)|Notatki|Dotyczy kont|Usuń|Anuluj|Zapisz|Profil|Wyloguj|Język|Strefa czasowa|Format czasu|Edytuj wydarzenie|Brak zadań i terminów.|od|po terminie|termin|ja|Coś poszło nie tak.|Podaj tytuł i datę.|Gotowe|Otwarte|Dla mnie|Wszystkie|Priorytet|Normalny|Ważny|Pilny|Szukaj tytułu lub notatki…|Przypnij|Odepnij|Otwórz ponownie|Status|Pomysł|W toku|Przypięte|Przypnij wydarzenia 📌, aby zobaczyć tu odliczanie.|Usunąć „{t}”?|Tylko twórca może usunąć',
-  tr:'Bugün|Yeni etkinlik|Görevler ve tarihler|Başlık|Tarih|Son tarih (isteğe bağlı)|Notlar|Geçerli hesaplar|Sil|İptal|Kaydet|Profil|Çıkış yap|Dil|Saat dilimi|Saat biçimi|Etkinliği düzenle|Görev veya son tarih yok.|ekleyen|gecikmiş|son tarih|ben|Bir şeyler ters gitti.|Başlık ve tarih girin.|Tamamlandı|Açık|Bana ait|Tümü|Öncelik|Normal|Önemli|Acil|Başlık veya not ara…|Sabitle|Sabitlemeyi kaldır|Yeniden aç|Durum|Fikir|Devam ediyor|Sabitlenenler|Geri sayımı burada görmek için etkinlikleri 📌 ile sabitle.|“{t}” silinsin mi?|Yalnızca oluşturan silebilir',
-  ru:'Сегодня|Новое событие|Задачи и дедлайны|Название|Дата|Дедлайн (необязательно)|Заметки|Для аккаунтов|Удалить|Отмена|Сохранить|Профиль|Выйти|Язык|Часовой пояс|Формат времени|Изменить событие|Задач и дедлайнов нет.|от|просрочено|срок|я|Что-то пошло не так.|Укажите название и дату.|Готово|Открыто|Мои|Все|Приоритет|Обычный|Важный|Срочный|Поиск по названию или заметке…|Закрепить|Открепить|Открыть снова|Статус|Идея|В работе|Закреплённые|Закрепляйте события через 📌, чтобы видеть здесь обратный отсчёт.|Удалить «{t}»?|Удалить может только автор'
+  de:'Heute|Neuer Termin|Aufgaben & Deadlines|Titel|Datum|Deadline (optional)|Notizen|Gilt für Accounts|Löschen|Abbrechen|Speichern|Profil|Abmelden|Sprache|Zeitzone|Zeitformat|Termin bearbeiten|Keine Aufgaben oder Deadlines.|von|überfällig|fällig|ich|Etwas ist schiefgelaufen.|Titel und Datum angeben.|Erledigt|Offen|Für mich|Alle|Priorität|Normal|Wichtig|Dringend|Titel oder Notiz suchen…|Anpinnen|Lösen|Wieder öffnen|Status|Idee|In Arbeit|Angepinnt|Pinne Termine an, um hier ihren Countdown zu sehen.|„{t}“ wirklich löschen?|Nur der Ersteller kann löschen',
+  en:'Today|New event|Tasks & deadlines|Title|Date|Deadline (optional)|Notes|Applies to accounts|Delete|Cancel|Save|Profile|Sign out|Language|Time zone|Time format|Edit event|No tasks or deadlines.|by|overdue|due|me|Something went wrong.|Enter a title and a date.|Done|Open|For me|All|Priority|Normal|Important|Urgent|Search title or notes…|Pin|Unpin|Reopen|Status|Idea|In progress|Pinned|Pin events to see their countdown here.|Delete “{t}”?|Only the creator can delete',
+  fr:'Aujourd’hui|Nouvel événement|Tâches & échéances|Titre|Date|Échéance (facultatif)|Notes|Concerne les comptes|Supprimer|Annuler|Enregistrer|Profil|Se déconnecter|Langue|Fuseau horaire|Format de l’heure|Modifier l’événement|Aucune tâche ni échéance.|par|en retard|échéance|moi|Une erreur s’est produite.|Saisissez un titre et une date.|Terminé|Ouvert|Pour moi|Tous|Priorité|Normale|Importante|Urgente|Rechercher titre ou note…|Épingler|Détacher|Rouvrir|Statut|Idée|En cours|Épinglés|Épinglez des événements pour voir leur compte à rebours ici.|Supprimer « {t} » ?|Seul le créateur peut supprimer',
+  es:'Hoy|Nuevo evento|Tareas y plazos|Título|Fecha|Plazo (opcional)|Notas|Aplica a las cuentas|Eliminar|Cancelar|Guardar|Perfil|Cerrar sesión|Idioma|Zona horaria|Formato de hora|Editar evento|No hay tareas ni plazos.|de|vencido|vence|yo|Algo salió mal.|Introduce un título y una fecha.|Hecho|Abierto|Para mí|Todos|Prioridad|Normal|Importante|Urgente|Buscar título o nota…|Fijar|Soltar|Reabrir|Estado|Idea|En curso|Fijados|Fija eventos para ver aquí su cuenta atrás.|¿Eliminar «{t}»?|Solo el creador puede eliminar',
+  it:'Oggi|Nuovo evento|Attività e scadenze|Titolo|Data|Scadenza (facoltativa)|Note|Vale per gli account|Elimina|Annulla|Salva|Profilo|Esci|Lingua|Fuso orario|Formato ora|Modifica evento|Nessuna attività o scadenza.|di|scaduto|scade|io|Qualcosa è andato storto.|Inserisci titolo e data.|Fatto|Aperto|Per me|Tutti|Priorità|Normale|Importante|Urgente|Cerca titolo o nota…|Fissa|Rimuovi|Riapri|Stato|Idea|In corso|Fissati|Fissa gli eventi per vedere qui il conto alla rovescia.|Eliminare «{t}»?|Solo il creatore può eliminare',
+  pt:'Hoje|Novo evento|Tarefas e prazos|Título|Data|Prazo (opcional)|Notas|Vale para as contas|Excluir|Cancelar|Salvar|Perfil|Sair|Idioma|Fuso horário|Formato de hora|Editar evento|Sem tarefas ou prazos.|por|atrasado|vence|eu|Algo deu errado.|Informe título e data.|Concluído|Aberto|Para mim|Todos|Prioridade|Normal|Importante|Urgente|Buscar título ou nota…|Fixar|Soltar|Reabrir|Estado|Ideia|Em curso|Fixados|Fixe eventos para ver aqui a contagem decrescente.|Excluir “{t}”?|Só o criador pode excluir',
+  nl:'Vandaag|Nieuwe afspraak|Taken & deadlines|Titel|Datum|Deadline (optioneel)|Notities|Geldt voor accounts|Verwijderen|Annuleren|Opslaan|Profiel|Uitloggen|Taal|Tijdzone|Tijdnotatie|Afspraak bewerken|Geen taken of deadlines.|door|verlopen|deadline|ik|Er ging iets mis.|Voer titel en datum in.|Klaar|Open|Voor mij|Alle|Prioriteit|Normaal|Belangrijk|Urgent|Zoek titel of notitie…|Vastpinnen|Losmaken|Heropenen|Status|Idee|In uitvoering|Vastgepind|Pin afspraken om hier de aftelling te zien.|“{t}” verwijderen?|Alleen de maker kan verwijderen',
+  pl:'Dziś|Nowe wydarzenie|Zadania i terminy|Tytuł|Data|Termin (opcjonalnie)|Notatki|Dotyczy kont|Usuń|Anuluj|Zapisz|Profil|Wyloguj|Język|Strefa czasowa|Format czasu|Edytuj wydarzenie|Brak zadań i terminów.|od|po terminie|termin|ja|Coś poszło nie tak.|Podaj tytuł i datę.|Gotowe|Otwarte|Dla mnie|Wszystkie|Priorytet|Normalny|Ważny|Pilny|Szukaj tytułu lub notatki…|Przypnij|Odepnij|Otwórz ponownie|Status|Pomysł|W toku|Przypięte|Przypnij wydarzenia, aby zobaczyć tu odliczanie.|Usunąć „{t}”?|Tylko twórca może usunąć',
+  tr:'Bugün|Yeni etkinlik|Görevler ve tarihler|Başlık|Tarih|Son tarih (isteğe bağlı)|Notlar|Geçerli hesaplar|Sil|İptal|Kaydet|Profil|Çıkış yap|Dil|Saat dilimi|Saat biçimi|Etkinliği düzenle|Görev veya son tarih yok.|ekleyen|gecikmiş|son tarih|ben|Bir şeyler ters gitti.|Başlık ve tarih girin.|Tamamlandı|Açık|Bana ait|Tümü|Öncelik|Normal|Önemli|Acil|Başlık veya not ara…|Sabitle|Sabitlemeyi kaldır|Yeniden aç|Durum|Fikir|Devam ediyor|Sabitlenenler|Geri sayımı burada görmek için etkinlikleri sabitle.|“{t}” silinsin mi?|Yalnızca oluşturan silebilir',
+  ru:'Сегодня|Новое событие|Задачи и дедлайны|Название|Дата|Дедлайн (необязательно)|Заметки|Для аккаунтов|Удалить|Отмена|Сохранить|Профиль|Выйти|Язык|Часовой пояс|Формат времени|Изменить событие|Задач и дедлайнов нет.|от|просрочено|срок|я|Что-то пошло не так.|Укажите название и дату.|Готово|Открыто|Мои|Все|Приоритет|Обычный|Важный|Срочный|Поиск по названию или заметке…|Закрепить|Открепить|Открыть снова|Статус|Идея|В работе|Закреплённые|Закрепляйте события, чтобы видеть здесь обратный отсчёт.|Удалить «{t}»?|Удалить может только автор'
 };
 
 (function () {
@@ -43,7 +43,6 @@ const L={
     [...$('ePrio').options].forEach((o) => (o.textContent = t({ normal: 'pNormal', important: 'pImportant', urgent: 'pUrgent' }[o.value])));
   };
 
-  
   const offset = (ts, tz) => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(ts).map((x) => [x.type, +x.value]));
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ts / 1000) * 1000;
@@ -60,7 +59,6 @@ const L={
   const fmtDl = (iso) => new Intl.DateTimeFormat(lang(), { timeZone: me.timezone, year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short', hour12: me.time_format === '12' }).format(new Date(iso));
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  
   function togglePin(id) {
     id = String(id);
     pinnedIds = pinned(id) ? pinnedIds.filter((x) => x !== id) : [...pinnedIds, id];
@@ -154,18 +152,22 @@ const L={
 
   setInterval(updatePinnedTimer, 1000);
 
-  
   function syncViewButtons(ev) {
     const isPinned = pinned(ev.id);
     const pinBtn = $('vPin');
     pinBtn.classList.toggle('active', isPinned);
-    pinBtn.textContent = '📌 ' + (isPinned ? t('unpin') : t('pin'));
+    pinBtn.textContent = isPinned ? t('unpin') : t('pin');
     const dn = isDoneByMe(ev);
-    $('vDone').textContent = dn ? '↺ ' + t('reopen') : '✓ ' + t('done');
+    $('vDone').textContent = dn ? t('reopen') : t('done');
     $('vDone').classList.toggle('primary', !dn);
 
-    const editBtn = $('vEdit');
     const own = ev.created_by === me.id;
+    const delBtn = $('vDel');
+    if (delBtn) {
+      delBtn.classList.toggle('hidden', !own);
+      delBtn.textContent = t('delete');
+    }
+    const editBtn = $('vEdit');
     editBtn.classList.toggle('hidden', !own);
     editBtn.textContent = t('editEv');
   }
@@ -205,6 +207,7 @@ const L={
   };
   function openView(ev) { fillView(ev); $('dView').showModal(); }
   $('vDone').onclick = () => { if (viewing) toggleDone(viewing, !isDoneByMe(viewing)); };
+  if ($('vDel')) $('vDel').onclick = async () => { if (viewing) await removeEvent(viewing); };
 
   $('vPin').onclick = () => {
     if (!viewing) return;
@@ -218,7 +221,6 @@ const L={
   };
   $('vClose').onclick = () => $('dView').close();
 
-  
   function render() {
     const y = cur.getFullYear(), m = cur.getMonth(), g = $('grid');
     $('mTitle').textContent = new Intl.DateTimeFormat(lang(), { month: 'long', year: 'numeric' }).format(cur);
@@ -271,8 +273,8 @@ const L={
       st.textContent = (dn ? t('done') : statusLabel(statusOf(e))) + (tot > 1 ? ` ${n}/${tot}` : '');
       tags.append(st);
       const pb = document.createElement('button');
-      pb.type = 'button'; pb.className = 'pin-mini' + (isPinned ? ' active' : ''); pb.textContent = '📌';
-      pb.title = isPinned ? t('unpin') : t('pin'); pb.setAttribute('aria-label', pb.title); pb.setAttribute('aria-pressed', isPinned);
+      pb.type = 'button'; pb.className = 'pin-mini' + (isPinned ? ' active' : ''); pb.textContent = isPinned ? t('unpin') : t('pin');
+      pb.title = pb.textContent; pb.setAttribute('aria-label', pb.textContent); pb.setAttribute('aria-pressed', isPinned);
       pb.onclick = (ev) => { ev.stopPropagation(); togglePin(e.id); };
       tags.append(pb);
 
@@ -280,14 +282,6 @@ const L={
       if (notePreview) d.querySelector('.sheet-notes').textContent = e.notes.trim();
       const allSmalls = d.querySelectorAll('small');
       allSmalls[allSmalls.length - 1].textContent = `${t('by')} ${e.creator}${names ? ' → ' + names : ''}`;
-      // Löschen-Button direkt an der Karte (nur der Ersteller darf löschen)
-      const last = allSmalls[allSmalls.length - 1], foot = document.createElement('div');
-      foot.className = 'item-foot'; last.replaceWith(foot); foot.append(last);
-      const del = document.createElement('button');
-      del.type = 'button'; del.className = 'del-mini'; del.textContent = '🗑 ' + t('delete');
-      if (e.created_by !== me.id) { del.disabled = true; del.title = t('onlyOwner'); }
-      del.onclick = (ev) => { ev.stopPropagation(); removeEvent(e); };
-      foot.append(del);
       d.onclick = () => openView(e);
       $('dl').append(d);
     });
@@ -302,7 +296,6 @@ const L={
   document.querySelectorAll('#fSeg button').forEach((b) => (b.onclick = () => { filter = b.dataset.f; localStorage.setItem('sc_filter', filter); render(); }));
   $('qSearch').oninput = (e) => { query = e.target.value; render(); };
 
-  
   function openEv(e, date) {
     editing = e; const own = !e || e.created_by === me.id;
     $('evH').textContent = e ? t('editEv') : t('newEvent'); $('eErr').textContent = '';
@@ -329,8 +322,30 @@ const L={
       events = events.filter((x) => x.id !== s.id).concat(s); $('dEv').close(); render();
     } catch { $('eErr').textContent = t('eGen'); }
   };
+
+  // ---- Custom-Bestätigungsdialog statt window.confirm
+  function confirmDelete(msg) {
+    return new Promise((resolve) => {
+      const dlg = $('dConfirm');
+      $('cTitle').textContent = t('delete');
+      $('cMsg').textContent = msg;
+      $('cNo').textContent = t('cancel');
+      $('cYes').textContent = t('delete');
+      const done = (ok) => {
+        dlg.removeEventListener('close', onClose);
+        if (dlg.open) dlg.close();
+        resolve(ok);
+      };
+      const onClose = () => done(false);
+      $('cYes').onclick = () => done(true);
+      $('cNo').onclick = () => done(false);
+      dlg.addEventListener('close', onClose);
+      dlg.showModal();
+    });
+  }
+
   async function removeEvent(e) {
-    if (!window.confirm(t('delConfirm').replace('{t}', e.title))) return false;
+    if (!e || !(await confirmDelete(t('delConfirm').replace('{t}', e.title)))) return false;
     try {
       await api('DELETE', '/api/events/' + e.id);
       pinnedIds = pinnedIds.filter((x) => x !== String(e.id)); savePins();
@@ -342,7 +357,6 @@ const L={
   }
   $('eDel').onclick = async () => { if (await removeEvent(editing)) $('dEv').close(); };
 
-  
   $('sLang').innerHTML = Object.keys(L).map((c) => `<option value="${c}">${new Intl.DisplayNames([c], { type: 'language' }).of(c)}</option>`).join('');
   const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC'];
   $('bSet').onclick = () => {

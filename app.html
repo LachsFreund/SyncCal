@@ -509,6 +509,12 @@ dialog h3 {
 .chip.p-urgent { border-left-color: #ff3b6b; }
 .chip.is-done { opacity: 0.5; text-decoration: line-through; }
 
+/* ---- Löschen-Button an der Karte ---- */
+.item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+#app .del-mini { padding: 2px 8px; font-size: 12px; color: var(--hot); background: transparent; border-color: transparent; }
+#app .del-mini:hover:not(:disabled) { border-color: var(--hot); background: rgba(255, 77, 58, 0.12); }
+#app .del-mini:disabled { opacity: 0.35; cursor: not-allowed; color: var(--muted); }
+
 /* ---- Angepinnte Timer (rechts) ---- */
 .pin-box { border-color: rgba(255, 77, 58, 0.45); background: linear-gradient(180deg, rgba(255, 77, 58, 0.08), var(--panel)); }
 .pin-list { display: flex; flex-direction: column; gap: 8px; }
@@ -519,9 +525,9 @@ dialog h3 {
 .pin-row.is-done { opacity: 0.6; }
 .pin-row.is-done b { text-decoration: line-through; }
 .pin-meta { flex: 1; min-width: 0; line-height: 1.25; }
-.pin-meta b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-meta b { display: block; font-size: 13px; overflow-wrap: anywhere; }
 .pin-meta small { color: var(--muted); }
-.pin-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #ff5c4a; text-shadow: 0 0 14px rgba(255, 77, 58, 0.45); }
+.pin-clock { flex: none; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #ff5c4a; text-shadow: 0 0 14px rgba(255, 77, 58, 0.45); }
 .pin-clock.over { color: var(--muted); text-shadow: none; }
 #app .pin-row button.unpin { padding: 2px 8px; font-size: 12px; }
 .pin-empty { margin: 0; font-size: 13px; color: var(--muted); }

@@ -1,4 +1,4 @@
-const U = {
+const LOGIN_TEXTS = {
   de: 'Anmelden|Registrieren|Benutzername|Passwort|Zugangsschlüssel|Anmeldung fehlgeschlagen. Benutzername, Passwort und Zugangsschlüssel prüfen.|Angemeldet bleiben',
   en: 'Sign in|Register|Username|Password|Access key|Sign-in failed. Check username, password and access key.|Stay signed in',
   fr: 'Se connecter|S’inscrire|Nom d’utilisateur|Mot de passe|Clé d’accès|Échec. Vérifiez identifiant, mot de passe et clé d’accès.|Rester connecté',
@@ -10,69 +10,165 @@ const U = {
   tr: 'Giriş yap|Kayıt ol|Kullanıcı adı|Parola|Erişim anahtarı|Başarısız. Kullanıcı adı, parola ve anahtarı kontrol edin.|Oturumu açık tut',
   ru: 'Войти|Регистрация|Имя пользователя|Пароль|Ключ доступа|Не удалось. Проверьте имя, пароль и ключ доступа.|Оставаться в системе',
 };
-const $ = (id) => document.getElementById(id);
-let mode = 'login', lg = localStorage.getItem('sc_lang') || 'en';
-if (!U[lg]) lg = 'en';
+const byID = (id) => document.getElementById(id)
 
-const api = async (m, u, b) => {
-  const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'server');
-  return j;
-};
-function paint() {
-  const s = U[lg].split('|');
-  document.documentElement.lang = lg;
-  $('tLogin').textContent = s[0]; $('tReg').textContent = s[1]; $('lbU').textContent = s[2];
-  $('lbP').textContent = s[3]; $('lbK').textContent = s[4]; $('lGo').textContent = s[mode === 'login' ? 0 : 1]; $('lbR').textContent = s[6];
-  $('lErr').dataset.msg = s[5];
-  $('tLogin').classList.toggle('on', mode === 'login'); $('tReg').classList.toggle('on', mode === 'register');
-}
-$('lang').innerHTML = Object.keys(U).map((c) => `<option value="${c}">${new Intl.DisplayNames([c], { type: 'language' }).of(c)}</option>`).join('');
-$('lang').value = lg;
-$('lang').onchange = () => { lg = $('lang').value; localStorage.setItem('sc_lang', lg); paint(); };
-$('tLogin').onclick = () => { mode = 'login'; paint(); };
-$('tReg').onclick = () => { mode = 'register'; paint(); };
+let formMode = 'login'
+let loginLanguage = localStorage.getItem('sc_lang') || 'en'
 
-const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function decrypt(key) {
-  const p = window.__SV_PAYLOAD, sub = crypto.subtle;
-  const km = await sub.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']);
-  const k = await sub.deriveKey({ name: 'PBKDF2', salt: b64(p.s), iterations: p.n, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const buf = await sub.decrypt({ name: 'AES-GCM', iv: b64(p.i) }, k, b64(p.c));
-  const txt = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-  return JSON.parse(txt);
+if (!LOGIN_TEXTS[loginLanguage]) loginLanguage = 'en'
+
+const apiRequest = async (method, url, bodyData) => {
+  const response = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: bodyData ? JSON.stringify(bodyData) : undefined,
+  })
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) throw new Error(data.error || 'server')
+  return data
 }
-function start(pl, me) {
-  $('login').remove();
-  $('root').innerHTML = pl.h;
-  const s = document.createElement('script'); s.textContent = pl.j; document.body.append(s);
-  window.SyncCal.start(me);
+
+
+
+function applyLoginTexts() {
+  const texts = LOGIN_TEXTS[loginLanguage].split('|')
+
+  document.documentElement.lang = loginLanguage
+
+  byID('tLogin').textContent = texts[0]
+  byID('tReg').textContent = texts[1]
+  byID('lbU').textContent = texts[2]
+  byID('lbP').textContent = texts[3]
+  byID('lbK').textContent = texts[4]
+  byID('lGo').textContent = texts[formMode === 'login' ? 0 : 1]
+  byID('lbR').textContent = texts[6]
+  byID('lErr').dataset.errorMessage = texts[5]
+
+  byID('tLogin').classList.toggle('on', formMode === 'login')
+  byID('tReg').classList.toggle('on', formMode === 'register')
 }
-async function go() {
-  $('lErr').textContent = ''; $('lGo').disabled = true;
+
+byID('lang').innerHTML = Object.keys(LOGIN_TEXTS)
+  .map((languageCode) => `<option value="${languageCode}">${new Intl.DisplayNames([languageCode], { type: 'language' }).of(languageCode)}</option>`)
+  .join('')
+byID('lang').value = loginLanguage
+
+byID('lang').onchange = () => {
+  loginLanguage = byID('lang').value
+  localStorage.setItem('sc_lang', loginLanguage)
+  applyLoginTexts()
+}
+
+byID('tLogin').onclick = () => {
+  formMode = 'login'
+  applyLoginTexts()
+}
+
+byID('tReg').onclick = () => {
+  formMode = 'register'
+  applyLoginTexts()
+}
+
+
+
+const base64ToBytes = (base64Text) => Uint8Array.from(atob(base64Text), (character) => character.charCodeAt(0))
+
+async function decryptApp(accessKey) {
+  const payload = window.__SV_PAYLOAD
+  const subtle = crypto.subtle
+
+  const keyMaterial = await subtle.importKey('raw', new TextEncoder().encode(accessKey), 'PBKDF2', false, ['deriveKey'])
+  const aesKey = await subtle.deriveKey(
+    { name: 'PBKDF2', salt: base64ToBytes(payload.s), iterations: payload.n, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt'],
+  )
+  const decryptedBytes = await subtle.decrypt({ name: 'AES-GCM', iv: base64ToBytes(payload.i) }, aesKey, base64ToBytes(payload.c))
+  const jsonText = await new Response(new Blob([decryptedBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
+
+  return JSON.parse(jsonText)
+}
+
+
+
+function launchApp(appContent, user) {
+  byID('login').remove()
+  byID('root').innerHTML = appContent.h
+
+  const scriptElement = document.createElement('script')
+
+  scriptElement.textContent = appContent.j
+  document.body.append(scriptElement)
+
+  window.SyncCal.start(user)
+}
+
+
+
+async function submitLogin() {
+  byID('lErr').textContent = ''
+  byID('lGo').disabled = true
+
   try {
-    const key = $('lKey').value, remember = $('lRem').checked;
-    const pl = await decrypt(key);                       // falscher Schlüssel -> Fehler
-    const me = await api('POST', '/api/' + mode, {
-      username: $('lUser').value.trim(), password: $('lPass').value, accessKey: key, remember,
-      language: lg, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    });
-    if (remember) localStorage.setItem('sc_key', key); else localStorage.removeItem('sc_key');
-    start(pl, me);
-  } catch (e) { $('lErr').textContent = $('lErr').dataset.msg; $('lGo').disabled = false; }
-}
-$('lGo').onclick = go;
-['lUser', 'lPass', 'lKey'].forEach((i) => ($(i).onkeydown = (e) => { if (e.key === 'Enter') go(); }));
-paint();
+    const accessKey = byID('lKey').value
+    const stayLoggedIn = byID('lRem').checked
 
-// "Angemeldet bleiben": Login überspringen, solange Cookie + gespeicherter Schlüssel gültig sind
-(async () => {
-  const saved = localStorage.getItem('sc_key');
-  if (!saved) return;
-  $('login').classList.add('hidden');
-  let pl, me;
-  try { pl = await decrypt(saved); me = await api('GET', '/api/me'); }
-  catch { localStorage.removeItem('sc_key'); $('login').classList.remove('hidden'); return; } // z. B. Server neu gestartet
-  start(pl, me);
-})();
+    const appContent = await decryptApp(accessKey)
+
+    const user = await apiRequest('POST', '/api/' + formMode, {
+      username: byID('lUser').value.trim(),
+      password: byID('lPass').value,
+      accessKey,
+      remember: stayLoggedIn,
+      language: loginLanguage,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    })
+
+    if (stayLoggedIn) localStorage.setItem('sc_key', accessKey)
+    else localStorage.removeItem('sc_key')
+
+    launchApp(appContent, user)
+  } catch {
+    byID('lErr').textContent = byID('lErr').dataset.errorMessage
+    byID('lGo').disabled = false
+  }
+}
+
+byID('lGo').onclick = submitLogin
+
+for (const fieldId of ['lUser', 'lPass', 'lKey']) {
+  byID(fieldId).onkeydown = (keyEvent) => {
+    if (keyEvent.key === 'Enter') submitLogin()
+  }
+}
+
+applyLoginTexts()
+
+
+
+async function tryAutoLogin() {
+  const savedAccessKey = localStorage.getItem('sc_key')
+
+  if (!savedAccessKey) return
+
+  byID('login').classList.add('hidden')
+
+  let appContent
+  let user
+
+  try {
+    appContent = await decryptApp(savedAccessKey)
+    user = await apiRequest('GET', '/api/me')
+  } catch {
+    localStorage.removeItem('sc_key')
+    byID('login').classList.remove('hidden')
+    return
+  }
+
+  launchApp(appContent, user)
+}
+
+tryAutoLogin()
